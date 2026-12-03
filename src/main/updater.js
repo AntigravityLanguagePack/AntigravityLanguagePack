@@ -70,6 +70,29 @@ function findBaseUpdater(exp) {
   return null;
 }
 
+function quoteWin(a) {
+  const s = String(a);
+  return /[\s"&|<>^()]/.test(s) || s === '' ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** 生成"经 cmd /c start 二次分离"启动命令（Windows） */
+function detachedCommand(file, args) {
+  const line = ['start', '""', '/b', quoteWin(file), ...args.map(quoteWin)].join(' ');
+  return {
+    file: process.env.ComSpec || 'cmd.exe',
+    args: ['/d', '/s', '/c', `"${line}"`],
+    options: { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true },
+  };
+}
+
+function sleepSync(ms) {
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  } catch (_) {
+    /* 不支持时跳过 */
+  }
+}
+
 /** electron-updater（NSIS）启动的更新安装器：位于 *-updater\\pending\\ 下，带 --updated 参数 */
 function isNsisUpdateLaunch(file, args) {
   const list = [String(file || '')].concat(Array.isArray(args) ? args.map(String) : []);
@@ -186,11 +209,16 @@ function installUpdaterHook(opts) {
           '-ParentPid', String(process.pid),
           '-Relaunch', relaunch ? '1' : '0',
         ];
-        const child = spawn('powershell.exe', args, { detached: true, stdio: 'ignore', windowsHide: true });
+        // 实测：NSIS 安装器会 taskkill /F /T 结束 Antigravity 整个进程树，直接作为子进程启动的脚本会被一起杀掉。
+        // 经 cmd /c start 二次分离：cmd 立即退出，PowerShell 不再属于 Antigravity 的进程树。
+        const spec = detachedCommand('powershell.exe', args);
+        const child = spawn(spec.file, spec.args, spec.options);
         if (child && child.on) child.on('error', (e) => log('bridge spawn error', e));
         if (child && child.unref) child.unref();
         bridgeStarted = true;
         log(`update bridge started (relaunch=${relaunch})`);
+        // 给 cmd 一点时间完成分离，再让安装器开始（安装器一启动就会结束进程树）
+        sleepSync(1000);
         return true;
       } catch (e) {
         log('bridge spawn failed', e);
@@ -232,4 +260,4 @@ function installUpdaterHook(opts) {
   return ctx;
 }
 
-module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch };
+module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch, detachedCommand };

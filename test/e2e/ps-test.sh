@@ -60,6 +60,29 @@ grep -q '"patched":true' "$W/s.json" && grep -q '"appVersion":"2.32.0"' "$W/s.js
 [ -f "$W/launched.txt" ] && ok "更新完成后重新启动了 Antigravity" || bad "未重启"
 grep -q 'repatch: ok=True' "$LOCALAPPDATA/agy-i18n/logs/update.log" && ok "update.log 记录了衔接过程" || { bad "update.log"; cat "$LOCALAPPDATA/agy-i18n/logs/update.log"; }
 
+# 4b) 自动修复（任务计划触发的 auto-heal.ps1）
+HEAL="$LOCALAPPDATA/agy-i18n/scripts/auto-heal.ps1"
+before=$(sha "$APP/resources/app.asar")
+"$PWSH" -NoProfile -File "$HEAL" > "$W/h0.txt" 2>&1
+[ "$(sha "$APP/resources/app.asar")" = "$before" ] && ! grep -q missing "$LOCALAPPDATA/agy-i18n/logs/heal.log" 2>/dev/null && ok "自动修复：补丁还在时直接退出，不做任何改动" || { bad "自动修复快速路径"; cat "$W/h0.txt"; }
+make_asar 2.33.0
+"$PWSH" -NoProfile -File "$HEAL" > "$W/h1.txt" 2>&1
+S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
+echo "$S" | grep -q '"patched":true' && echo "$S" | grep -q '"appVersion":"2.33.0"' && ok "自动修复：手动覆盖安装新版后自动装回语言包" || { bad "自动修复（未运行）"; cat "$W/h1.txt"; cat "$LOCALAPPDATA/agy-i18n/logs/heal.log"; }
+make_asar 2.34.0
+cp "$(command -v node)" "$APP/Antigravity-helper"; "$APP/Antigravity-helper" -e "setTimeout(()=>{},30000)" & SP=$!; sleep 1
+"$PWSH" -NoProfile -File "$HEAL" -MaxWaitMinutes 1 -PollSeconds 1 > "$W/h2.txt" 2>&1 & HP=$!
+sleep 6
+alive=0; kill -0 $SP 2>/dev/null && alive=1
+node "$ROOT/cli.js" status --app-dir "$APP" --json | grep -q '"patched":false' && waited=1 || waited=0
+kill $SP 2>/dev/null; wait $SP 2>/dev/null; rm -f "$APP/Antigravity-helper"
+wait $HP
+S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
+[ $alive -eq 1 ] && [ $waited -eq 1 ] && echo "$S" | grep -q '"patched":true' && echo "$S" | grep -q '"appVersion":"2.34.0"' && grep -q 'waiting for Antigravity to exit' "$LOCALAPPDATA/agy-i18n/logs/heal.log" && ok "自动修复：Antigravity 运行中时等待其退出后再装，且不结束进程" || { bad "自动修复（运行中）alive=$alive waited=$waited"; cat "$W/h2.txt"; cat "$LOCALAPPDATA/agy-i18n/logs/heal.log"; }
+NEWORIG=$(node -e "
+const p=require('$ROOT/src/patcher/patch.js');const a=require('$ROOT/src/patcher/asar.js');
+const f='$APP/resources/app.asar';const i=a.readHeader(f);console.log(p.getMarker(f,i).originalSha256)")
+
 # 5) 卸载：逐字节还原（新版本的原版）并删除数据目录
 "$PWSH" -NoProfile -File "$LOCALAPPDATA/agy-i18n/scripts/uninstall.ps1" -NonInteractive > "$W/u1.txt" 2>&1; c=$?
 [ $c -eq 0 ] && [ "$(sha "$APP/resources/app.asar")" = "$NEWORIG" ] && ok "uninstall.ps1 逐字节还原原版" || { bad "卸载 (exit $c)"; cat "$W/u1.txt"; }

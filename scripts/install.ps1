@@ -1,10 +1,11 @@
 ﻿# 安装 / 更新 Antigravity 原生语言包
-#   powershell -ExecutionPolicy Bypass -File install.ps1 [-AppDir <目录>] [-Locale zh-CN|zh-TW|en|system] [-NonInteractive]
+#   powershell -ExecutionPolicy Bypass -File install.ps1 [-AppDir <目录>] [-Locale zh-CN|zh-TW|en|system] [-NoAutoHeal] [-NonInteractive]
 [CmdletBinding()]
 param(
     [string]$AppDir,
     [ValidatePattern('^(system|en|zh-CN|zh-TW)$')]
     [string]$Locale = 'zh-CN',
+    [switch]$NoAutoHeal,
     [switch]$NonInteractive
 )
 $ErrorActionPreference = 'Stop'
@@ -40,6 +41,10 @@ try {
             if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force }
         }
     }
+    # 去掉"来自网络"标记，避免智能应用控制 / 执行策略拦截后台脚本
+    if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') {
+        try { Get-ChildItem -LiteralPath $DataDir -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue } catch { }
+    }
     @{ locale = $Locale; appDir = $AppDir } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $DataDir 'settings.json') -Encoding UTF8
 
     # 2) 需要 Antigravity 处于关闭状态（不会强制结束它）
@@ -57,6 +62,16 @@ try {
     Write-Info '打开 Antigravity → 设置 → 外观 → 显示语言，即可随时切换语言（立即生效，无需重启）。'
     Write-Info "卸载：运行 $DataDir\卸载.cmd，会逐字节还原原版文件。"
     Write-AgyLog $DataDir 'install.log' "installed v$($r.version) locale=$Locale app=$AppDir"
+
+    # 自动修复：Antigravity 以任何方式更新后，自动把语言包装回去
+    if ($NoAutoHeal) {
+        Unregister-AgyAutoHeal
+        Write-Info '已关闭自动修复：Antigravity 更新后若变回英文，需要重新运行安装。'
+    } else {
+        try {
+            if (Register-AgyAutoHeal $DataDir) { Write-Ok '已开启自动修复：Antigravity 更新后会自动恢复语言包（任务计划 \agy-i18n\AutoHeal）。' }
+        } catch { Write-Warn2 "自动修复未能开启：$($_.Exception.Message)" }
+    }
 
     if (-not $NonInteractive) {
         $ans = Read-Host '现在启动 Antigravity 吗？[Y/n]'

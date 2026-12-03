@@ -35,6 +35,7 @@ try {
     elseif ($r.method -eq 'rebuild') { Write-Ok '已还原原版 app.asar（逐字节重建，SHA-256 校验一致）。' }
     else { Write-Ok '已从备份还原原版 app.asar（SHA-256 校验一致）。' }
 
+    Unregister-AgyAutoHeal
     if (-not $KeepFiles -and (Test-Path -LiteralPath $script:AgyDataDir)) {
         Set-Location -LiteralPath ([System.IO.Path]::GetTempPath())
         Remove-Item -LiteralPath $script:AgyDataDir -Recurse -Force -ErrorAction SilentlyContinue

@@ -146,6 +146,64 @@ function Invoke-AgyCli([string]$DataDir, [string]$AppDir, [string[]]$CliArgs) {
     }
 }
 
+# 快速判断 app.asar 是否带有语言包：只读文件头（几十 KB～几 MB），不读整个文件
+function Test-AsarPatched([string]$Asar) {
+    $fs = [System.IO.File]::Open($Asar, 'Open', 'Read', 'ReadWrite')
+    try {
+        $b = New-Object byte[] 16
+        if ($fs.Read($b, 0, 16) -ne 16) { return $false }
+        $len = [BitConverter]::ToUInt32($b, 12)
+        if ($len -le 0 -or $len -gt 64MB) { return $false }
+        $hb = New-Object byte[] $len
+        $fs.Position = 16
+        $read = 0
+        while ($read -lt $len) { $n = $fs.Read($hb, $read, $len - $read); if ($n -le 0) { break }; $read += $n }
+        $json = [System.Text.Encoding]::UTF8.GetString($hb, 0, $read)
+        return $json.Contains('"agy-i18n":{') -and $json.Contains('"marker.json"')
+    } finally { $fs.Dispose() }
+}
+
+# 不打扰的系统通知（Windows PowerShell 5.1 的 WinRT；失败则静默）
+function Show-AgyToast([string]$Title, [string]$Text) {
+    try {
+        [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+        [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+        $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+        $esc = { param($s) [System.Security.SecurityElement]::Escape($s) }
+        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>$(& $esc $Title)</text><text>$(& $esc $Text)</text></binding></visual></toast>")
+        $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show([Windows.UI.Notifications.ToastNotification]::new($xml))
+    } catch { }
+}
+
+$script:AgyTaskPath = '\agy-i18n\'
+$script:AgyTaskName = 'AutoHeal'
+
+# 注册"自动修复"计划任务：登录时 + 每 5 分钟；仅当前用户、无需管理员权限、隐藏运行
+function Register-AgyAutoHeal([string]$DataDir) {
+    if (-not (Get-Command Register-ScheduledTask -ErrorAction SilentlyContinue)) { return $false }
+    $script = Join-Path $DataDir 'scripts\auto-heal.ps1'
+    $ps = "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+    # conhost --headless：不弹出控制台窗口
+    $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless $ps"
+    $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $logon = New-ScheduledTaskTrigger -AtLogOn -User $user
+    $repeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+        -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 5) -Hidden
+    $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+    Register-ScheduledTask -TaskPath $script:AgyTaskPath -TaskName $script:AgyTaskName -Action $action `
+        -Trigger @($logon, $repeat) -Settings $settings -Principal $principal `
+        -Description 'Antigravity 语言包：更新后自动恢复（检测到语言包丢失时重新安装；不结束 Antigravity）' -Force | Out-Null
+    return $true
+}
+
+function Unregister-AgyAutoHeal {
+    if (-not (Get-Command Unregister-ScheduledTask -ErrorAction SilentlyContinue)) { return }
+    Get-ScheduledTask -TaskPath $script:AgyTaskPath -ErrorAction SilentlyContinue |
+        Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
+}
+
 # 安全读取 JSON 结果中可能不存在的字段（StrictMode 下直接访问会抛异常）
 function Get-Prop($Obj, [string]$Name) {
     if ($null -ne $Obj -and $Obj.PSObject.Properties[$Name]) { return $Obj.$Name }

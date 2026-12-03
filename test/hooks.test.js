@@ -64,6 +64,12 @@ test('更新钩子：只挂一次', () => {
   assert.strictEqual(BaseUpdater.prototype.install, first);
 });
 
+test('detachedCommand：带空格的路径正确加引号', () => {
+  const { detachedCommand } = require('../src/main/updater.js');
+  const c = detachedCommand('powershell.exe', ['-File', 'C:\\a b\\x.ps1', '-N', '1']);
+  assert.strictEqual(c.args[3], '"start "" /b powershell.exe -File "C:\\a b\\x.ps1" -N 1"');
+});
+
 test('installUpdaterHook：生成正确的 PowerShell 参数（仅 Windows）', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-up-'));
   fs.mkdirSync(path.join(dir, 'scripts'));
@@ -83,12 +89,17 @@ test('installUpdaterHook：生成正确的 PowerShell 参数（仅 Windows）', 
   });
   assert.ok(ctx.spawnBridge({ relaunch: true }));
   const s = spawns[0];
-  assert.strictEqual(s.cmd, 'powershell.exe');
-  assert.ok(s.opts.detached && s.opts.windowsHide);
-  const a = s.args;
-  assert.strictEqual(a[a.indexOf('-AppDir') + 1], appDir);
-  assert.strictEqual(a[a.indexOf('-Relaunch') + 1], '1');
-  assert.match(a[a.indexOf('-OldHash') + 1], /^[0-9a-f]{64}$/);
+  // 经 cmd /c start 二次分离，避免被安装器的 taskkill /T 连带结束
+  assert.match(s.cmd, /cmd(\.exe)?$/i);
+  assert.deepStrictEqual(s.args.slice(0, 3), ['/d', '/s', '/c']);
+  assert.ok(s.opts.detached && s.opts.windowsHide && s.opts.windowsVerbatimArguments);
+  const line = s.args[3];
+  assert.ok(line.startsWith('"start "" /b powershell.exe ') && line.endsWith('"'), line);
+  assert.ok(line.includes(`-AppDir ${appDir.includes(' ') ? `"${appDir}"` : appDir}`));
+  assert.ok(line.includes('-Relaunch 1'));
+  assert.match(line, /-OldHash [0-9a-f]{64}/);
+  assert.ok(ctx.spawnBridge({ relaunch: false }), '再次调用直接返回已启动');
+  assert.strictEqual(spawns.length, 1);
   assert.strictEqual(installUpdaterHook({ install: { dataDir: dir, appDir }, log() {}, platform: 'darwin' }), null);
 });
 
