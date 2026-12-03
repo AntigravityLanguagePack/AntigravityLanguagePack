@@ -92,6 +92,23 @@ test('Esc / 点击外部关闭列表', async () => {
   assert.strictEqual(doc.querySelector('[data-agy-i18n="language-popover"]'), null);
 });
 
+test('滚动列表本身不关闭弹层，页面滚动才关闭', async () => {
+  const { doc, win } = await setup();
+  const trig = doc.querySelector('[data-agy-i18n="language-row"] [role="combobox"]');
+  trig.click();
+  const pop = doc.querySelector('[data-agy-i18n="language-popover"]');
+  // 列表较长时弹层自身出现滚动条，滚轮滚动它不能关闭弹层
+  pop.dispatchEvent(new win.Event('scroll'));
+  pop.firstElementChild.dispatchEvent(new win.Event('scroll'));
+  assert.ok(doc.querySelector('[data-agy-i18n="language-popover"]'), '滚动列表后仍然打开');
+  // 设置页或窗口滚动，弹层位置会错开，此时关闭
+  doc.getElementById('appearance-card').dispatchEvent(new win.Event('scroll'));
+  assert.strictEqual(doc.querySelector('[data-agy-i18n="language-popover"]'), null, '页面滚动后关闭');
+  trig.click();
+  doc.dispatchEvent(new win.Event('scroll'));
+  assert.strictEqual(doc.querySelector('[data-agy-i18n="language-popover"]'), null, '文档滚动后关闭');
+});
+
 test('学习原生下拉弹层的 class 与勾选图标，之后直接复用', async () => {
   const { doc } = await setup();
   // 用户打开了某个原生下拉框：Radix 在 body 末尾渲染 listbox

@@ -345,6 +345,8 @@ function createPicker(win, deps) {
       });
       active = i;
       items[i].focus({ preventScroll: true });
+      // 只滚动弹层内部，让键盘选中的项保持可见
+      if (typeof items[i].scrollIntoView === 'function') items[i].scrollIntoView({ block: 'nearest' });
     }
 
     pop.addEventListener('keydown', (ev) => {
@@ -370,10 +372,15 @@ function createPicker(win, deps) {
       if (!pop.contains(ev.target) && !trigger.contains(ev.target)) closePopover();
     };
     const onReflow = () => closePopover();
+    // 弹层自己可滚动（maxHeight + overflowY），列表内部的滚动不能当成页面滚动而关闭弹层
+    const onScroll = (ev) => {
+      if (ev.target instanceof win.Node && pop.contains(ev.target)) return;
+      closePopover();
+    };
     doc.addEventListener('pointerdown', onOutside, true);
     win.addEventListener('resize', onReflow);
     win.addEventListener('blur', onReflow);
-    doc.addEventListener('scroll', onReflow, true);
+    doc.addEventListener('scroll', onScroll, true);
     state.popover = {
       pop,
       trigger,
@@ -381,7 +388,7 @@ function createPicker(win, deps) {
         doc.removeEventListener('pointerdown', onOutside, true);
         win.removeEventListener('resize', onReflow);
         win.removeEventListener('blur', onReflow);
-        doc.removeEventListener('scroll', onReflow, true);
+        doc.removeEventListener('scroll', onScroll, true);
       },
     };
     focusItem(active);
