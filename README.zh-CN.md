@@ -1,0 +1,111 @@
+<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+
+# Antigravity 语言包
+
+[English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
+
+为 Windows 和 macOS 上的 Google Antigravity 桌面应用提供原生界面语言切换。在 **设置 > 外观 > 显示语言** 中选择语言，立即生效，无需重启。
+
+非官方社区项目，与 Google 无关。
+
+## 语言
+
+英语、简体中文、繁体中文、日语、韩语、西班牙语、法语、德语、葡萄牙语（巴西）、俄语，或跟随系统语言。
+
+每种语言包含 4,200 多条字符串和 127 个动态文本模板（数量、时长、配额）。
+
+## 安装
+
+从 [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases) 下载最新安装包。
+
+### Windows
+
+1. 解压 `agy-i18n-<version>-windows.zip`。如果已开启智能应用控制，请先右键单击该 zip，打开“属性”，勾选 **解除锁定** 后再解压。
+2. 完全退出 Antigravity，包括托盘图标。
+3. 运行 `安装.cmd`。
+
+无需 Node.js，也无需管理员权限。
+
+`scripts\install.ps1` 的选项：
+
+| 选项 | 说明 |
+|---|---|
+| `-Locale <code>` | 初始语言：`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`、`en`、`system`。默认 `zh-CN`。 |
+| `-AppDir <path>` | Antigravity 安装文件夹（不在默认位置时使用）。 |
+| `-NoAutoHeal` | 不注册自动修复任务。 |
+| `-NonInteractive` | 不进行任何提示。 |
+
+### macOS
+
+1. 解压 `agy-i18n-<version>-macos.zip`。
+2. 退出 Antigravity。
+3. 运行 `安装.command`。如果被 macOS 阻止，请右键单击并选择“打开”，或运行 `bash 安装.command`。
+4. 如果 macOS 提示“终端”被阻止修改 App，请在 **系统设置 > 隐私与安全性 > App 管理** 中允许“终端”，然后重新运行。
+
+不会对应用重新签名。Google 的签名保持原样，卸载后完全恢复有效。
+
+## 卸载
+
+- Windows：运行 `%LOCALAPPDATA%\agy-i18n\卸载.cmd`。
+- macOS：运行 `~/Library/Application Support/agy-i18n/卸载.command`。
+
+原始 `app.asar` 会逐字节重建，并通过 SHA-256 校验。
+
+## 更新与自动修复
+
+Antigravity 更新会替换 `app.asar`，从而移除语言包。以下两种机制会将其恢复：
+
+- **更新桥接。** Antigravity 安装更新时，一个一次性脚本会等待安装程序结束，重新应用语言包，然后重新启动 Antigravity。
+- **自动修复**（默认开启）。Windows：计划任务 `\agy-i18n\AutoHeal` 在登录时及每 5 分钟运行一次。macOS：LaunchAgent `com.agy-i18n.autoheal` 在 `app.asar` 变化时及每 5 分钟运行一次。每次运行仅需几毫秒即退出。如果 Antigravity 正在运行，它会等待你退出，绝不会强制结束进程。
+
+日志：`%LOCALAPPDATA%\agy-i18n\logs`（Windows），`~/Library/Application Support/agy-i18n/logs`（macOS）。
+
+## 工作原理
+
+- 补丁程序将文件追加到 `app.asar`，并在主入口添加一行 `require`。不移动任何原始字节。
+- 会话预加载脚本在页面脚本之前于隔离环境中运行。不使用调试端口，没有常驻进程，不访问网络。
+- 只翻译 Antigravity 自身的页面。内嵌浏览器页面和外部网站不受影响。
+- 文本在现有文本节点上原位替换，从不添加或删除节点。切换回英语即可恢复原文。
+- 代码、终端、编辑器、聊天消息和对话标题从不翻译。
+- 语言选择器复制了设置页面中的原生下拉行，因此字体和样式与应用一致。
+- 原生菜单、托盘菜单和对话框通过影子菜单翻译，Antigravity 自身的标签查找仍可正常工作。
+- 如果启用了 Electron 的 ASAR 完整性检查，安装会中止。
+
+## 安全
+
+- 使用环境变量 `AGY_I18N=off` 启动 Antigravity，即可完全跳过语言包。
+- 语言包内部发生任何错误时，界面都会保持英文，绝不会阻止 Antigravity 启动。
+- 使用官方安装程序重新安装 Antigravity 始终可以恢复原始应用。
+
+## 缺失的翻译
+
+Antigravity 新版本会新增文本。报告方法：
+
+1. 打开 Antigravity，访问显示英文文本的页面。
+2. 运行 `提取未翻译文案.cmd`（Windows）或 `node src/extract-strings.js`。
+3. 将桌面上生成的 `agy-missing-strings.json` 附加到 issue 中。
+
+该工具只读取本地界面缓存和 `app.asar`，不做任何修改。
+
+## 开发
+
+```bash
+npm install
+npm test                                              # unit tests
+ELECTRON_BIN=/path/to/electron node test/e2e/run.js   # end-to-end test in real Electron (needs xvfb)
+PWSH=/path/to/pwsh bash test/e2e/ps-test.sh           # Windows install/update/uninstall flow
+bash test/e2e/mac-test.sh                             # macOS install/update/uninstall flow
+npm run release                                       # build release zips
+```
+
+修改 `package.json` 中的 `version` 并推送到 `main`，即可通过 GitHub Actions 发布新版本。
+
+## 限制
+
+- 仅支持桌面应用。暂不支持 Antigravity IDE（VS Code 分支）。
+- macOS 版本尚未在真实 Mac 上测试。
+- Antigravity 新版本新增的文本在词典更新前保持英文。
+
+## 许可证
+
+MIT

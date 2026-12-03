@@ -1,0 +1,111 @@
+<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+
+# Antigravity Language Pack
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | **Deutsch** | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
+
+Native Umschaltung der Oberflächensprache für die Google-Antigravity-Desktop-App unter Windows und macOS. Wählen Sie eine Sprache unter **Einstellungen > Darstellung > Anzeigesprache**. Die Änderung wird sofort wirksam, ohne Neustart.
+
+Inoffizielles Community-Projekt. Nicht mit Google verbunden.
+
+## Sprachen
+
+Englisch, vereinfachtes Chinesisch, traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch (Brasilien), Russisch oder Systemsprache verwenden.
+
+Jede Sprache umfasst über 4.200 Texte und 127 Vorlagen für dynamische Texte (Anzahlen, Zeitdauern, Kontingente).
+
+## Installation
+
+Laden Sie das neueste Paket unter [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases) herunter.
+
+### Windows
+
+1. Entpacken Sie `agy-i18n-<version>-windows.zip`. Wenn die Intelligente App-Steuerung aktiviert ist, klicken Sie mit der rechten Maustaste auf die ZIP-Datei, öffnen Sie „Eigenschaften“ und aktivieren Sie vor dem Entpacken **Zulassen**.
+2. Beenden Sie Antigravity vollständig, einschließlich des Symbols im Infobereich.
+3. Führen Sie `安装.cmd` (Installation) aus.
+
+Weder Node.js noch Administratorrechte sind erforderlich.
+
+Optionen für `scripts\install.ps1`:
+
+| Option | Beschreibung |
+|---|---|
+| `-Locale <code>` | Anfangssprache: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`, `en`, `system`. Standard: `zh-CN`. |
+| `-AppDir <path>` | Installationsordner von Antigravity, falls nicht am Standardort. |
+| `-NoAutoHeal` | Die Auto-Heal-Aufgabe nicht registrieren. |
+| `-NonInteractive` | Keine Rückfragen. |
+
+### macOS
+
+1. Entpacken Sie `agy-i18n-<version>-macos.zip`.
+2. Beenden Sie Antigravity.
+3. Führen Sie `安装.command` (Installation) aus. Falls macOS dies blockiert, klicken Sie mit der rechten Maustaste darauf und wählen Sie „Öffnen“, oder führen Sie `bash 安装.command` aus.
+4. Meldet macOS, dass Terminal daran gehindert wurde, Apps zu ändern, erlauben Sie Terminal unter **Systemeinstellungen > Datenschutz & Sicherheit > App-Verwaltung** und führen Sie das Skript erneut aus.
+
+Die App wird nicht neu signiert. Die Signatur von Google bleibt unverändert und ist nach der Deinstallation wieder vollständig gültig.
+
+## Deinstallation
+
+- Windows: Führen Sie `%LOCALAPPDATA%\agy-i18n\卸载.cmd` (Deinstallation) aus.
+- macOS: Führen Sie `~/Library/Application Support/agy-i18n/卸载.command` (Deinstallation) aus.
+
+Die ursprüngliche `app.asar` wird byteweise identisch wiederhergestellt und per SHA-256 geprüft.
+
+## Updates und Auto-Heal
+
+Antigravity-Updates ersetzen `app.asar` und entfernen damit das Sprachpaket. Zwei Mechanismen stellen es wieder her:
+
+- **Update-Brücke.** Wenn Antigravity ein Update installiert, wartet ein einmaliges Skript auf das Installationsprogramm, wendet das Paket erneut an und startet Antigravity neu.
+- **Auto-Heal** (standardmäßig aktiv). Windows: Die geplante Aufgabe `\agy-i18n\AutoHeal` läuft bei der Anmeldung und alle 5 Minuten. macOS: Der LaunchAgent `com.agy-i18n.autoheal` läuft, wenn sich `app.asar` ändert, und alle 5 Minuten. Jeder Lauf dauert nur Millisekunden und wird dann beendet. Läuft Antigravity gerade, wird gewartet, bis Sie es beenden; der Prozess wird nie zwangsweise beendet.
+
+Protokolle: `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Support/agy-i18n/logs` (macOS).
+
+## Funktionsweise
+
+- Der Patcher hängt Dateien an `app.asar` an und fügt dem Haupteinstiegspunkt eine `require`-Zeile hinzu. Keine ursprünglichen Bytes werden verschoben.
+- Ein Session-Preload läuft in einer isolierten Welt vor den Seitenskripten. Kein Debugging-Port, kein residenter Prozess, kein Netzwerkzugriff.
+- Nur die eigenen Seiten von Antigravity werden übersetzt. Eingebettete Browserseiten und externe Websites werden ignoriert.
+- Text wird direkt in vorhandenen Textknoten ersetzt; Knoten werden nie hinzugefügt oder entfernt. Beim Zurückschalten auf Englisch wird der Originaltext wiederhergestellt.
+- Code, Terminals, Editoren, Chatnachrichten und Unterhaltungstitel werden nie übersetzt.
+- Die Sprachauswahl klont eine native Dropdown-Zeile aus der Einstellungsseite und passt sich so an Schriften und Stil der App an.
+- Native Menüs, Infobereich-Menüs und Dialoge werden über Schattenmenüs übersetzt, sodass die eigenen Label-Abfragen von Antigravity weiter funktionieren.
+- Die Installation bricht ab, wenn die ASAR-Integritätsprüfung von Electron aktiviert ist.
+
+## Sicherheit
+
+- Starten Sie Antigravity mit der Umgebungsvariable `AGY_I18N=off`, um das Sprachpaket vollständig zu überspringen.
+- Jeder Fehler im Paket lässt die Oberfläche auf Englisch; er verhindert nie den Start von Antigravity.
+- Eine Neuinstallation von Antigravity mit dem offiziellen Installationsprogramm stellt immer die ursprüngliche App wieder her.
+
+## Fehlende Übersetzungen
+
+Neue Antigravity-Versionen fügen neue Texte hinzu. So melden Sie diese:
+
+1. Öffnen Sie Antigravity und besuchen Sie die Seiten, die englischen Text anzeigen.
+2. Führen Sie `提取未翻译文案.cmd` (nicht übersetzte Texte extrahieren, Windows) oder `node src/extract-strings.js` aus.
+3. Hängen Sie die auf Ihrem Desktop erzeugte Datei `agy-missing-strings.json` an ein Issue an.
+
+Das Tool liest nur den lokalen UI-Cache und `app.asar` und ändert nichts.
+
+## Entwicklung
+
+```bash
+npm install
+npm test                                              # unit tests
+ELECTRON_BIN=/path/to/electron node test/e2e/run.js   # end-to-end test in real Electron (needs xvfb)
+PWSH=/path/to/pwsh bash test/e2e/ps-test.sh           # Windows install/update/uninstall flow
+bash test/e2e/mac-test.sh                             # macOS install/update/uninstall flow
+npm run release                                       # build release zips
+```
+
+Wenn Sie `version` in `package.json` erhöhen und nach `main` pushen, wird über GitHub Actions ein Release veröffentlicht.
+
+## Einschränkungen
+
+- Nur die Desktop-App. Die Antigravity IDE (VS-Code-Fork) wird noch nicht unterstützt.
+- Die macOS-Version wurde noch nicht auf einem echten Mac getestet.
+- In neuen Antigravity-Versionen hinzugefügte Texte bleiben auf Englisch, bis das Wörterbuch aktualisiert wird.
+
+## Lizenz
+
+MIT

@@ -1,0 +1,111 @@
+<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+
+# Antigravity Language Pack
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | **한국어** | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
+
+Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네이티브로 전환합니다. **설정 > 모양 > 표시 언어**에서 언어를 선택하세요. 변경 사항은 재시작 없이 즉시 적용됩니다.
+
+비공식 커뮤니티 프로젝트이며 Google과 관련이 없습니다.
+
+## 언어
+
+영어, 중국어(간체), 중국어(번체), 일본어, 한국어, 스페인어, 프랑스어, 독일어, 포르투갈어(브라질), 러시아어 또는 시스템 언어 따르기.
+
+각 언어에는 4,200개 이상의 문자열과 동적 텍스트(개수, 시간, 할당량)용 템플릿 127개가 포함되어 있습니다.
+
+## 설치
+
+[Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases)에서 최신 패키지를 다운로드하세요.
+
+### Windows
+
+1. `agy-i18n-<version>-windows.zip`의 압축을 풉니다. 스마트 앱 컨트롤이 켜져 있으면 압축을 풀기 전에 zip 파일을 마우스 오른쪽 버튼으로 클릭하고 속성을 열어 **차단 해제**를 선택합니다.
+2. 트레이 아이콘을 포함해 Antigravity를 완전히 종료합니다.
+3. `安装.cmd`(설치)를 실행합니다.
+
+Node.js나 관리자 권한은 필요하지 않습니다.
+
+`scripts\install.ps1` 옵션:
+
+| 옵션 | 설명 |
+|---|---|
+| `-Locale <code>` | 초기 언어: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`, `en`, `system`. 기본값 `zh-CN`. |
+| `-AppDir <path>` | 기본 위치가 아닌 경우 Antigravity 설치 폴더. |
+| `-NoAutoHeal` | 자동 복구 작업을 등록하지 않습니다. |
+| `-NonInteractive` | 확인 메시지를 표시하지 않습니다. |
+
+### macOS
+
+1. `agy-i18n-<version>-macos.zip`의 압축을 풉니다.
+2. Antigravity를 종료합니다.
+3. `安装.command`(설치)를 실행합니다. macOS가 차단하면 마우스 오른쪽 버튼으로 클릭하고 열기를 선택하거나 `bash 安装.command`를 실행합니다.
+4. 터미널이 앱을 수정하지 못하도록 차단되었다는 메시지가 나타나면 **시스템 설정 > 개인정보 보호 및 보안 > 앱 관리**에서 터미널을 허용한 뒤 다시 실행합니다.
+
+앱은 다시 서명되지 않습니다. Google의 서명은 그대로 유지되며, 제거하면 다시 완전히 유효해집니다.
+
+## 제거
+
+- Windows: `%LOCALAPPDATA%\agy-i18n\卸载.cmd`(제거)를 실행합니다.
+- macOS: `~/Library/Application Support/agy-i18n/卸载.command`(제거)를 실행합니다.
+
+원본 `app.asar`는 바이트 단위로 동일하게 재구성되며 SHA-256으로 검증됩니다.
+
+## 업데이트와 자동 복구
+
+Antigravity 업데이트는 `app.asar`를 교체하므로 언어 팩이 제거됩니다. 두 가지 방식으로 복원합니다.
+
+- **업데이트 브리지.** Antigravity가 업데이트를 설치하면 일회성 스크립트가 설치 프로그램이 끝나기를 기다렸다가 팩을 다시 적용하고 Antigravity를 다시 실행합니다.
+- **자동 복구**(기본값 켜짐). Windows: 예약된 작업 `\agy-i18n\AutoHeal`이 로그온 시와 5분마다 실행됩니다. macOS: LaunchAgent `com.agy-i18n.autoheal`이 `app.asar`가 변경될 때와 5분마다 실행됩니다. 각 실행은 몇 밀리초 만에 끝나고 종료됩니다. Antigravity가 실행 중이면 사용자가 종료할 때까지 기다리며, 프로세스를 강제로 종료하지 않습니다.
+
+로그: `%LOCALAPPDATA%\agy-i18n\logs`(Windows), `~/Library/Application Support/agy-i18n/logs`(macOS).
+
+## 작동 방식
+
+- 패처는 `app.asar`에 파일을 추가하고 메인 엔트리에 `require` 한 줄을 추가합니다. 원본 바이트는 이동하지 않습니다.
+- 세션 프리로드가 페이지 스크립트보다 먼저 격리된 월드에서 실행됩니다. 디버깅 포트, 상주 프로세스, 네트워크 접근이 없습니다.
+- Antigravity 자체 페이지만 번역합니다. 내장 브라우저 페이지와 외부 사이트는 무시합니다.
+- 기존 텍스트 노드의 텍스트를 제자리에서 교체하며, 노드를 추가하거나 제거하지 않습니다. 영어로 되돌리면 원래 텍스트가 복원됩니다.
+- 코드, 터미널, 편집기, 채팅 메시지, 대화 제목은 번역하지 않습니다.
+- 언어 선택기는 설정 페이지의 네이티브 드롭다운 행을 복제하므로 앱의 글꼴 및 스타일과 일치합니다.
+- 네이티브 메뉴, 트레이 메뉴, 대화 상자는 섀도 메뉴를 통해 번역되므로 Antigravity 자체의 레이블 조회가 계속 작동합니다.
+- Electron의 ASAR 무결성 검사가 활성화되어 있으면 설치가 중단됩니다.
+
+## 안전성
+
+- 환경 변수 `AGY_I18N=off`로 Antigravity를 시작하면 언어 팩을 완전히 건너뜁니다.
+- 팩 내부에서 오류가 발생하면 UI는 영어로 유지되며, Antigravity 시작을 막지 않습니다.
+- 공식 설치 프로그램으로 Antigravity를 다시 설치하면 항상 원래 앱으로 복원됩니다.
+
+## 누락된 번역
+
+새 Antigravity 버전에는 새 텍스트가 추가됩니다. 보고하려면:
+
+1. Antigravity를 열고 영어 텍스트가 표시되는 페이지를 방문합니다.
+2. `提取未翻译文案.cmd`(미번역 문구 추출, Windows) 또는 `node src/extract-strings.js`를 실행합니다.
+3. 바탕 화면에 생성된 `agy-missing-strings.json`을 이슈에 첨부합니다.
+
+이 도구는 로컬 UI 캐시와 `app.asar`만 읽으며 아무것도 변경하지 않습니다.
+
+## 개발
+
+```bash
+npm install
+npm test                                              # unit tests
+ELECTRON_BIN=/path/to/electron node test/e2e/run.js   # end-to-end test in real Electron (needs xvfb)
+PWSH=/path/to/pwsh bash test/e2e/ps-test.sh           # Windows install/update/uninstall flow
+bash test/e2e/mac-test.sh                             # macOS install/update/uninstall flow
+npm run release                                       # build release zips
+```
+
+`package.json`의 `version`을 올리고 `main`에 푸시하면 GitHub Actions를 통해 릴리스가 게시됩니다.
+
+## 제한 사항
+
+- 데스크톱 앱만 지원합니다. Antigravity IDE(VS Code 포크)는 아직 지원하지 않습니다.
+- macOS 버전은 실제 Mac에서 테스트되지 않았습니다.
+- 새 Antigravity 버전에서 추가된 텍스트는 사전이 업데이트될 때까지 영어로 표시됩니다.
+
+## 라이선스
+
+MIT
