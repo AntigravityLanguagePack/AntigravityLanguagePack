@@ -39,8 +39,8 @@
 
 ## 解除安裝
 
-- Windows：按 Win+R，貼上 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`，再按 Enter。
-- macOS：在「終端機」執行 `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`；或在 Finder 按 Shift+Command+G，前往 `~/Library/Application Support/agy-i18n`，再按兩下 `uninstall.command`。
+- Windows：開啟 **設定 > 應用程式**，找到「Antigravity 語言套件」，按 **解除安裝**。也可以按 Win+R，貼上 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`，再按 Enter。
+- macOS：在個人目錄的「應用程式」資料夾中按兩下 **解除安裝 Antigravity 語言套件**（在 Finder 中按 Shift+Command+H，再打開「應用程式」）。也可以在終端機執行 `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`。
 
 原始的 `app.asar` 會逐位元組重建，並以 SHA-256 驗證。
 

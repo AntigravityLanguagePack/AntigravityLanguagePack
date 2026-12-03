@@ -39,8 +39,8 @@
 
 ## Удаление
 
-- Windows: нажмите Win+R, вставьте `%LOCALAPPDATA%\agy-i18n\uninstall.cmd` и нажмите Enter.
-- macOS: выполните `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` в Терминале или в Finder нажмите Shift+Command+G, перейдите в `~/Library/Application Support/agy-i18n` и дважды щелкните `uninstall.command`.
+- Windows: откройте **Параметры > Приложения**, найдите «Языковой пакет Antigravity» и выберите **Удалить**. Или нажмите Win+R, вставьте `%LOCALAPPDATA%\agy-i18n\uninstall.cmd` и нажмите Enter.
+- macOS: дважды щёлкните **Удалить языковой пакет Antigravity** в папке «Программы» вашей домашней папки (в Finder нажмите Shift+Command+H и откройте «Программы»). Или выполните в Терминале `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`.
 
 Исходный `app.asar` восстанавливается байт в байт и проверяется по SHA-256.
 

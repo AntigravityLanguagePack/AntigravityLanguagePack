@@ -85,7 +85,16 @@ NEWORIG=$(node -e "const p=require('$ROOT/src/patcher/patch.js');const a=require
 # 安装后清理下载的安装包（从"下载"文件夹里解压出的安装包运行）
 . "$ROOT/test/e2e/update-lib.sh"
 DL="$W/Downloads"; make_download_dir "$DL" macos
+# Antigravity 退出后残留的 Node 模式辅助进程（sidecar）：不算"Antigravity 正在运行"
+mkdir -p "$W/sidecar"; echo 'setTimeout(()=>{},30000)' > "$W/sidecar/main.mjs"
+cp "$(command -v node)" "$APP/Contents/MacOS/Antigravity-sidecar"; "$APP/Contents/MacOS/Antigravity-sidecar" "$W/sidecar/main.mjs" & SC=$!; sleep 1
+bash "$AGY_DATA_DIR/scripts/macos/uninstall.sh" --app "$APP" --non-interactive --keep-files > "$W/sc0.txt" 2>&1; c=$?
+[ $c -eq 0 ] && kill -0 $SC 2>/dev/null && ok "残留的 sidecar 辅助进程不算 Antigravity 在运行（可以卸载/安装，且不结束它）" || { bad "sidecar 被当成正在运行 (exit $c)"; cat "$W/sc0.txt"; }
 bash -c 'bash "$1/scripts/macos/install.sh" --app "$2" --non-interactive; true' _ "$DL/agy-i18n-9.0.1" "$APP" > "$W/c1.txt" 2>&1
+kill $SC 2>/dev/null; wait $SC 2>/dev/null; rm -f "$APP/Contents/MacOS/Antigravity-sidecar"
+grep -q '安装完成' "$W/c1.txt" && ok "sidecar 残留时也能安装" || { bad "sidecar 残留时安装"; cat "$W/c1.txt"; }
+UNI="$HOME/Applications/卸载 Antigravity 语言包.command"
+[ -x "$UNI" ] && grep -q "agy-i18n/uninstall.command" "$UNI" && grep -q '卸载程序' "$W/c1.txt" && ok "在个人“应用程序”文件夹中添加了卸载程序" || { bad "卸载程序快捷方式"; ls -la "$HOME/Applications" 2>&1; }
 grep -q '已删除旧的安装包' "$W/c1.txt" && grep -q '自动删除' "$W/c1.txt" && ok "清理：安装程序提示了清理结果" || { bad "清理提示"; cat "$W/c1.txt"; }
 check_download_dir "$DL" macos
 grep -q '"autoUpdate":true' "$AGY_DATA_DIR/settings.json" && ok "settings.json 默认开启自动更新" || bad "autoUpdate 设置"
@@ -124,6 +133,7 @@ kill $UPDATE_SERVER_PID 2>/dev/null; wait $UPDATE_SERVER_PID 2>/dev/null
 bash "$AGY_DATA_DIR/scripts/macos/uninstall.sh" --app "$APP" --non-interactive > "$W/u1.txt" 2>&1; c=$?
 [ $c -eq 0 ] && [ "$(sha "$APP/Contents/Resources/app.asar")" = "$NEWORIG" ] && ok "uninstall.sh 逐字节还原原版（签名随之恢复有效）" || { bad "卸载 (exit $c)"; cat "$W/u1.txt"; }
 [ ! -d "$AGY_DATA_DIR" ] && ok "已删除数据目录" || bad "数据目录仍在"
+[ -z "$(ls "$HOME/Applications" 2>/dev/null)" ] && ok "卸载时删除了“应用程序”中的卸载程序" || { bad "卸载程序残留"; ls -la "$HOME/Applications"; }
 
 echo; echo "$pass 通过, $fail 失败"
 rm -rf "$W"

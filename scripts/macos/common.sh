@@ -116,7 +116,20 @@ app_exe() {
 }
 
 # 来自该 .app 的进程 PID
-app_pids() { pgrep -f "$1/Contents/MacOS/" 2>/dev/null || true; }
+# 以 Node 模式运行脚本的辅助进程（Antigravity 的 sidecar、本语言包的 cli.js）和崩溃上报进程：
+# 不加载 app.asar，Antigravity 退出后也可能残留，不算"Antigravity 正在运行"
+is_helper_cmd() { printf '%s\n' "$1" | grep -Eq -- '[[:space:]]--(import|require|loader|experimental-loader)[=[:space:]]|--type=crashpad-handler|\.(mjs|cjs|js)"?([[:space:]]|$)'; }
+
+app_pids() {
+  local pid cmd
+  for pid in $(pgrep -f "$1/Contents/MacOS/" 2>/dev/null); do
+    cmd="$(ps -o command= -p "$pid" 2>/dev/null)" || continue
+    [ -n "$cmd" ] || continue
+    is_helper_cmd "$cmd" && continue
+    printf '%s\n' "$pid"
+  done
+  return 0
+}
 
 # 等用户自己退出 Antigravity——绝不强制结束
 wait_app_closed() { # $1=app $2=noninteractive(0/1)
@@ -269,4 +282,27 @@ cleanup_downloads() { # $1=安装包目录 $2=要等待结束的进程
     _ "$2" "$self" >/dev/null 2>&1 &
   AGY_CLEAN_SELF="$self"
   return 0
+}
+
+# ---------- 个人"应用程序"文件夹中的卸载程序（安装包会被清理，这是方便找到的卸载入口） ----------
+AGY_UNINSTALLER_MARK='# agy-i18n-uninstaller'
+
+remove_uninstaller_shortcut() {
+  local f
+  for f in "$HOME/Applications"/*.command; do
+    [ -f "$f" ] && grep -q "^$AGY_UNINSTALLER_MARK" "$f" 2>/dev/null && rm -f "$f"
+  done
+  return 0
+}
+
+add_uninstaller_shortcut() { # 成功时输出文件路径
+  local name f
+  name="$(t uninstallShortcutName | tr '/:' '--')"
+  [ -n "$name" ] || return 1
+  f="$HOME/Applications/$name.command"
+  remove_uninstaller_shortcut
+  mkdir -p "$HOME/Applications" 2>/dev/null || return 1
+  printf '#!/bin/bash\n%s\n# Removed automatically when the language pack is uninstalled.\nexec /bin/bash %q\n' \
+    "$AGY_UNINSTALLER_MARK" "$AGY_DATA_DIR/uninstall.command" > "$f" 2>/dev/null || return 1
+  chmod +x "$f" && printf '%s' "$f"
 }

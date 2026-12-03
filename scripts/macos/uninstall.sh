@@ -40,6 +40,7 @@ case "$(json_get "$R" status)" in
 esac
 
 unregister_auto_heal
+remove_uninstaller_shortcut
 if [ "$KEEP" != "1" ] && [ -d "$AGY_DATA_DIR" ]; then
   cd / && rm -rf "${AGY_DATA_DIR:?}" && ok "$(t deleted "$AGY_DATA_DIR")"
 fi
