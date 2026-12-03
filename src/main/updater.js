@@ -239,7 +239,9 @@ function installUpdaterHook(opts) {
         ];
         // 实测：NSIS 安装器会 taskkill /F /T 结束 Antigravity 整个进程树，直接作为子进程启动的脚本会被一起杀掉。
         // 经 cmd /c start 二次分离：cmd 立即退出，PowerShell 不再属于 Antigravity 的进程树。
-        const spec = detachedCommand('powershell.exe', args);
+        // 由 conhost --headless 承载控制台：Windows Terminal 是默认终端时，-WindowStyle Hidden 挡不住它弹出窗口，
+        // 而且之后重启的 Antigravity 会挂在这个控制台上输出日志、让窗口一直不关（与自动修复计划任务的做法相同）。
+        const spec = detachedCommand('conhost.exe', ['--headless', 'powershell.exe', ...args]);
         const child = spawn(spec.file, spec.args, spec.options);
         if (child && child.on) child.on('error', (e) => log('bridge spawn error', e));
         if (child && child.unref) child.unref();

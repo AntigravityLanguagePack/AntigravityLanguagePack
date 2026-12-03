@@ -227,3 +227,46 @@ close_prompt() { # $1=failed(0/1)
     disown 2>/dev/null || true
   fi
 }
+
+# ---------- 安装后清理下载的安装包 ----------
+AGY_PKG_RE='^agy-i18n-[0-9]+\.[0-9]+\.[0-9]+'
+
+# 是否是本项目解压出来的安装包文件夹（$2=1 时不认外面多套的一层文件夹）
+is_pkg_dir() { # $1=dir $2=depth
+  local kid n
+  [ -e "$1/.git" ] && return 1
+  [ -f "$1/cli.js" ] && [ -d "$1/scripts" ] && return 0
+  [ "${2:-0}" = "0" ] || return 1
+  n="$(ls -A "$1" 2>/dev/null | wc -l | tr -d ' ')"
+  [ "$n" = "1" ] || return 1
+  kid="$1/$(ls -A "$1")"
+  [ -d "$kid" ] && basename "$kid" | grep -Eq "$AGY_PKG_RE" && is_pkg_dir "$kid" 1
+}
+
+# 删除旧的 zip 和旧版本文件夹（立即），以及本安装包文件夹（$2 进程结束、即安装窗口关闭后）。
+# 结果：AGY_CLEANED=已删除的名称，AGY_CLEAN_SELF=稍后删除的文件夹
+cleanup_downloads() { # $1=安装包目录 $2=要等待结束的进程
+  local pkg="$1" self parent item name
+  AGY_CLEANED=""; AGY_CLEAN_SELF=""
+  basename "$pkg" | grep -Eq "$AGY_PKG_RE" || return 1   # 源码目录等：不动
+  is_pkg_dir "$pkg" 1 || return 1
+  self="$pkg"; parent="$(dirname "$pkg")"
+  if basename "$parent" | grep -Eq "$AGY_PKG_RE-(windows|macos)( \([0-9]+\))?\$" && [ "$(ls -A "$parent" | wc -l | tr -d ' ')" = "1" ]; then
+    self="$parent"; parent="$(dirname "$parent")"
+  fi
+  for item in "$parent"/agy-i18n-*; do
+    [ -e "$item" ] || continue
+    [ "$item" = "$self" ] && continue
+    name="$(basename "$item")"
+    if [ -d "$item" ]; then
+      is_pkg_dir "$item" 0 || continue
+    else
+      printf '%s' "$name" | grep -Eq "$AGY_PKG_RE-(windows|macos)( \([0-9]+\))?\.zip\$" || continue
+    fi
+    rm -rf "$item" && AGY_CLEANED="${AGY_CLEANED:+$AGY_CLEANED, }$name"
+  done
+  nohup /bin/bash -c 'i=0; while kill -0 "$1" 2>/dev/null && [ $i -lt 3600 ]; do sleep 1; i=$((i+1)); done; sleep 1; rm -rf "$2"' \
+    _ "$2" "$self" >/dev/null 2>&1 &
+  AGY_CLEAN_SELF="$self"
+  return 0
+}

@@ -94,7 +94,7 @@ test('installUpdaterHook：生成正确的 PowerShell 参数（仅 Windows）', 
   assert.deepStrictEqual(s.args.slice(0, 3), ['/d', '/s', '/c']);
   assert.ok(s.opts.detached && s.opts.windowsHide && s.opts.windowsVerbatimArguments);
   const line = s.args[3];
-  assert.ok(line.startsWith('"start "" /b powershell.exe ') && line.endsWith('"'), line);
+  assert.ok(line.startsWith('"start "" /b conhost.exe --headless powershell.exe ') && line.endsWith('"'), line);
   assert.ok(line.includes(`-AppDir ${appDir.includes(' ') ? `"${appDir}"` : appDir}`));
   assert.ok(line.includes('-Relaunch 1'));
   assert.match(line, /-OldHash [0-9a-f]{64}/);

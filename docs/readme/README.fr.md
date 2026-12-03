@@ -22,6 +22,8 @@ Téléchargez la dernière version du paquet depuis [Releases](https://github.co
 
 Le programme d'installation demande d'abord une langue : choisissez-la avec les flèches haut et bas, puis appuyez sur Entrée. Cette langue est utilisée par le programme d'installation et comme langue d'affichage d'Antigravity.
 
+Une fois l'installation réussie, le programme d'installation fait le ménage : le dossier décompressé est supprimé à la fermeture de sa fenêtre, ainsi que les zip `agy-i18n-*` et les anciennes versions décompressées situés à côté. Pour les conserver, ajoutez `-KeepDownloads` (Windows) ou `--keep-downloads` (macOS).
+
 ### Windows
 
 1. Décompressez `agy-i18n-<version>-windows.zip`. Si le Contrôle intelligent des applications est activé, faites un clic droit sur le zip, ouvrez Propriétés et cochez **Débloquer** avant de décompresser.
@@ -49,12 +51,14 @@ Les mises à jour d'Antigravity remplacent `app.asar`, ce qui supprime le pack d
 - **Pont de mise à jour.** Lorsqu'Antigravity installe une mise à jour, un script à usage unique attend la fin du programme d'installation, réapplique le pack et relance Antigravity.
 - **Auto-réparation** (activée par défaut). Windows : une tâche planifiée `\agy-i18n\AutoHeal` s'exécute à l'ouverture de session et toutes les 5 minutes. macOS : un LaunchAgent `com.agy-i18n.autoheal` s'exécute lorsque `app.asar` change et toutes les 5 minutes. Chaque exécution dure quelques millisecondes puis se termine. Si Antigravity est ouvert, elle attend que vous le quittiez ; elle ne tue jamais le processus.
 
+**Mises à jour du pack de langue** (activées par défaut). La tâche d'auto-réparation vérifie aussi sur GitHub si une nouvelle version du pack est publiée, au plus une fois toutes les 12 heures. La nouvelle version est téléchargée, vérifiée avec la somme SHA-256 que GitHub publie pour chaque version, puis installée en arrière-plan la prochaine fois qu'Antigravity est fermé ; une notification vous prévient une fois terminé. Pour désactiver cette fonction, lancez le programme d'installation avec `-NoAutoUpdate` (Windows) ou `--no-auto-update` (macOS). Les versions antérieures à 1.4.3 ne se mettent pas à jour elles-mêmes : installez une fois manuellement la 1.4.3 ou une version ultérieure.
+
 Journaux : `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Support/agy-i18n/logs` (macOS).
 
 ## Fonctionnement
 
 - Le patcheur ajoute des fichiers à la fin de `app.asar` et une ligne `require` au point d'entrée principal. Aucun octet d'origine n'est déplacé.
-- Un preload de session s'exécute dans un monde isolé avant les scripts de la page. Pas de port de débogage, pas de processus résident, pas d'accès réseau.
+- Un preload de session s'exécute dans un monde isolé avant les scripts de la page. Pas de port de débogage ni de processus résident. Le pack lui-même ne se connecte jamais à Internet ; seule la vérification des mises à jour décrite ci-dessus contacte GitHub.
 - Seules les pages propres à Antigravity sont traduites. Les pages du navigateur intégré et les sites externes sont ignorés.
 - Le texte est remplacé sur place dans les nœuds texte existants ; aucun nœud n'est ajouté ni supprimé. Revenir à l'anglais restaure le texte d'origine.
 - Le code, les terminaux, les éditeurs, les messages de chat et les titres des conversations ne sont jamais traduits.

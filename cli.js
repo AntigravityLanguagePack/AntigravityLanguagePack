@@ -6,6 +6,8 @@
  *   node cli.js apply  [--app-dir <目录>] [--locale system|zh-CN|zh-TW|en] [--json]
  *   node cli.js remove [--app-dir <目录>] [--json]
  *   node cli.js status [--app-dir <目录>] [--json]
+ *   node cli.js release-info --file <latest.json> --platform windows|macos [--json]
+ *     （自动更新用：解析 GitHub latest release 的 JSON，判断是否有新版本）
  *
  * 推荐用 Antigravity 自带的 Electron 运行（无需另装 Node.js）：
  *   set ELECTRON_RUN_AS_NODE=1 && "<安装目录>\Antigravity.exe" cli.js apply
@@ -54,6 +56,12 @@ function main() {
 
   const result = { ok: true, command: cmd, appDir, version: PKG.version };
   try {
+    if (cmd === 'release-info') {
+      const { releaseInfo } = require('./src/release-info.js');
+      const release = JSON.parse(fs.readFileSync(String(args.file), 'utf8').replace(/^\uFEFF/, ''));
+      Object.assign(result, releaseInfo(release, String(args.platform), PKG.version));
+      return output(result, json);
+    }
     if (!fs.existsSync(asarPath)) {
       throw new patch.PatchError('NO_ASAR', `在 ${appDir} 下找不到 ${path.relative(appDir, asarPath)}。请用 --app-dir 指定 Antigravity 桌面端的安装位置。`);
     }
@@ -100,6 +108,10 @@ function main() {
     process.exitCode = e && e.code === 'APP_RUNNING' ? 3 : 1;
   }
 
+  output(result, json);
+}
+
+function output(result, json) {
   if (json) {
     process.stdout.write(`${JSON.stringify(result)}\n`);
   } else {
@@ -117,6 +129,8 @@ function print(r) {
     L(r.status === 'already' ? `已是最新补丁（v${r.version}），无需改动。` : `完成：已为 Antigravity 安装语言包 v${r.version}。`);
   } else if (r.command === 'remove') {
     L(r.status === 'not-patched' ? '当前就是原版，无需还原。' : `已还原原版 app.asar（方式：${r.method === 'rebuild' ? '逐字节重建并校验' : '备份'}）。`);
+  } else if (r.command === 'release-info') {
+    L(r.update ? `有新版本 v${r.latest}：${r.url}` : `已是最新版本（v${r.version}）。`);
   } else if (r.command === 'status') {
     L(`Antigravity 版本：${r.appVersion || '未知'}`);
     L(r.patched ? `语言包：已安装 v${r.payloadVersion}（${r.patchedAt}）` : '语言包：未安装');

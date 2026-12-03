@@ -62,8 +62,8 @@ try {
     # 4) 无论补丁成功与否，原本要重启就一定重启（最坏情况只是本次显示英文）
     if ($Relaunch -eq '1') {
         try {
-            $exe = Get-AntigravityExe $AppDir
-            if ($exe) { Start-Process -FilePath $exe; & $log 'relaunched' }
+            # 经 explorer 启动（与双击打开相同）：不继承本脚本的控制台，不会留下一个输出日志的窗口
+            if (Get-AntigravityExe $AppDir) { Start-AntigravityDetached $AppDir; & $log 'relaunched' }
         } catch { & $log "relaunch failed: $($_.Exception.Message)" }
     }
 }

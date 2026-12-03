@@ -342,3 +342,191 @@ function Write-AgyLog([string]$DataDir, [string]$Name, [string]$Text) {
         Add-Content -LiteralPath (Join-Path $dir $Name) -Value $line -Encoding UTF8
     } catch { }
 }
+
+# ---------- 自动更新（由自动修复计划任务调用） ----------
+# 每 12 小时最多查一次 GitHub 最新版本；有新版本就下载、按 Release 公布的 SHA-256 校验、解压到 updates\，
+# 等 Antigravity 关闭后用新版本的安装脚本安装。settings.json 中 "autoUpdate": false 可关闭。
+$script:AgyUpdateApi = 'https://api.github.com/repos/AntigravityLanguagePack/AntigravityLanguagePack/releases/latest'
+$script:AgyUpdateHours = 12
+
+function Get-AgyPackageVersion([string]$Dir) {
+    try { return [string](Get-Content -LiteralPath (Join-Path $Dir 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version } catch { return $null }
+}
+
+function Test-AgyNewerVersion([string]$A, [string]$B) {
+    try { return ([version]$A) -gt ([version]$B) } catch { return $false }
+}
+
+function Get-AgySetting([string]$DataDir, [string]$Name) {
+    try {
+        $s = Get-Content -LiteralPath (Join-Path $DataDir 'settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        return (Get-Prop $s $Name)
+    } catch { return $null }
+}
+
+# 下载文件：使用系统代理（Windows PowerShell 默认读取"Internet 选项"里的代理设置）
+function Invoke-AgyDownload([string]$Url, [string]$OutFile, [int]$TimeoutSec, [switch]$Api) {
+    $ProgressPreference = 'SilentlyContinue'   # 进度条会让 Windows PowerShell 5.1 下载慢几十倍
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+    try { [Net.WebRequest]::DefaultWebProxy.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials } catch { }
+    $headers = @{ 'User-Agent' = 'agy-i18n-updater' }
+    if ($Api) { $headers['Accept'] = 'application/vnd.github+json' }
+    Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -TimeoutSec $TimeoutSec -Headers $headers
+}
+
+function Write-AgyUpdateLog([string]$DataDir, [string]$Text) { Write-AgyLog $DataDir 'self-update.log' $Text }
+
+# 查询并下载新版本；返回解压后、已校验的目录，没有新版本时返回 $null
+function Save-AgyUpdate([string]$DataDir, [string]$AppDir, [string]$Updates) {
+    $api = if ($env:AGY_I18N_UPDATE_API) { $env:AGY_I18N_UPDATE_API } else { $script:AgyUpdateApi }
+    $json = Join-Path $Updates 'latest.json'
+    try { Invoke-AgyDownload $api $json 60 -Api } catch { Write-AgyUpdateLog $DataDir "check failed: $($_.Exception.Message)"; return $null }
+    $r = Invoke-AgyCli $DataDir $AppDir @('release-info', '--file', $json, '--platform', 'windows')
+    Remove-Item -LiteralPath $json -Force -ErrorAction SilentlyContinue
+    if (-not (Get-Prop $r 'ok')) { Write-AgyUpdateLog $DataDir "check failed: $(Get-Prop $r 'message')"; return $null }
+    if (-not (Get-Prop $r 'update')) {
+        $why = Get-Prop $r 'reason'
+        Write-AgyUpdateLog $DataDir ("up to date (installed v{0}, latest v{1}){2}" -f $r.version, (Get-Prop $r 'latest'), $(if ($why) { " $why" } else { '' }))
+        return $null
+    }
+    $latest = [string]$r.latest
+    Write-AgyUpdateLog $DataDir "downloading v$latest"
+    $zip = Join-Path $Updates $r.asset
+    $part = "$zip.part"
+    $tmp = Join-Path $Updates 'extract'
+    $dest = Join-Path $Updates "agy-i18n-$latest"
+    try {
+        Invoke-AgyDownload $r.url $part 900
+        $hash = (Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($hash -ne $r.sha256) { throw "SHA-256 mismatch for $($r.asset): expected $($r.sha256), got $hash" }
+        Move-Item -LiteralPath $part -Destination $zip -Force   # Expand-Archive 只认 .zip 扩展名
+        foreach ($p in @($tmp, $dest)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
+        Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+        Move-Item -LiteralPath (Join-Path $tmp "agy-i18n-$latest") -Destination $dest
+        foreach ($f in @('cli.js', 'scripts\install.ps1', 'dist\payload\boot.js')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $dest $f))) { throw "the downloaded package is missing $f" }
+        }
+        if ((Get-AgyPackageVersion $dest) -ne $latest) { throw "the downloaded package is not v$latest" }
+        Set-Content -LiteralPath (Join-Path $dest '.verified') -Value $r.sha256 -Encoding ASCII
+        Write-AgyUpdateLog $DataDir "v$latest downloaded and verified"
+        return $dest
+    } catch {
+        Write-AgyUpdateLog $DataDir "download failed: $($_.Exception.Message)"
+        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force -ErrorAction SilentlyContinue }
+        return $null
+    } finally {
+        foreach ($p in @($part, $zip, $tmp)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue } }
+    }
+}
+
+# 返回 $true 表示刚刚装好了新版本
+function Invoke-AgySelfUpdate([string]$DataDir, [string]$AppDir, [string]$Locale) {
+    if ((Get-AgySetting $DataDir 'autoUpdate') -eq $false) { return $false }
+    $updates = Join-Path $DataDir 'updates'
+    $current = Get-AgyPackageVersion $DataDir
+    $staged = $null
+    foreach ($d in @(Get-ChildItem -LiteralPath $updates -Directory -Filter 'agy-i18n-*' -ErrorAction SilentlyContinue)) {
+        $v = Get-AgyPackageVersion $d.FullName
+        if ((Test-Path -LiteralPath (Join-Path $d.FullName '.verified')) -and (Test-AgyNewerVersion $v $current)) { $staged = $d.FullName }
+        else { Remove-Item -LiteralPath $d.FullName -Recurse -Force -ErrorAction SilentlyContinue }   # 已过时或不完整
+    }
+    if (-not $staged) {
+        $stamp = Join-Path $updates 'last-check'
+        if ((Test-Path -LiteralPath $stamp) -and ((Get-Date) - (Get-Item -LiteralPath $stamp).LastWriteTime).TotalHours -lt $script:AgyUpdateHours) { return $false }
+        New-Item -ItemType Directory -Force -Path $updates | Out-Null
+        Set-Content -LiteralPath $stamp -Value (Get-Date -Format 'o') -Encoding ASCII
+        $staged = Save-AgyUpdate $DataDir $AppDir $updates
+        if (-not $staged) { return $false }
+    }
+    # Antigravity 运行时 app.asar 被占用：下次（5 分钟后）再试，绝不结束进程
+    if (@(Get-AppProcesses $AppDir).Count -gt 0) { return $false }
+
+    $version = Get-AgyPackageVersion $staged
+    Write-AgyUpdateLog $DataDir "installing v$version"
+    $ps = (Get-Process -Id $PID).Path
+    $installArgs = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path (Join-Path $staged 'scripts') 'install.ps1'),
+        '-AppDir', $AppDir, '-Locale', $Locale, '-NonInteractive', '-FromUpdater')
+    $ErrorActionPreference = 'Continue'   # 子进程写 stderr 时不要抛异常
+    $out = & $ps @installArgs 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    Remove-Item -LiteralPath $staged -Recurse -Force -ErrorAction SilentlyContinue
+    if ($code -eq 0) {
+        Write-AgyUpdateLog $DataDir "updated to v$version"
+        Show-AgyToast (T 'toastTitle') (T 'updatedTo' $version)
+        return $true
+    }
+    Write-AgyUpdateLog $DataDir ("install of v{0} failed (exit {1}): {2}" -f $version, $code, $out.Trim())
+    return $false
+}
+
+# ---------- 安装后清理下载的安装包 ----------
+$script:AgyPkgPattern = '^agy-i18n-\d+\.\d+\.\d+'
+
+# 是否是本项目解压出来的安装包文件夹（或"全部解压缩"多套的一层同名文件夹）
+function Test-AgyPackageDir([string]$Dir, [int]$Depth = 0) {
+    if (Test-Path -LiteralPath (Join-Path $Dir '.git')) { return $false }
+    if ((Test-Path -LiteralPath (Join-Path $Dir 'cli.js')) -and (Test-Path -LiteralPath (Join-Path $Dir 'scripts'))) { return $true }
+    if ($Depth -gt 0) { return $false }
+    $kids = @(Get-ChildItem -LiteralPath $Dir -Force -ErrorAction SilentlyContinue)
+    return ($kids.Count -eq 1 -and $kids[0].PSIsContainer -and $kids[0].Name -match $script:AgyPkgPattern -and (Test-AgyPackageDir $kids[0].FullName 1))
+}
+
+# 找出要清理的内容：Self = 正在运行的安装包文件夹（窗口关闭后再删），Now = 旧的 zip 和旧版本文件夹（立即删除）
+function Get-AgyCleanupTargets([string]$PackageRoot) {
+    $pkg = (Resolve-Path -LiteralPath $PackageRoot).Path.TrimEnd('\', '/')
+    if ((Split-Path -Leaf $pkg) -notmatch $script:AgyPkgPattern) { return $null }   # 源码目录等：不动
+    if (-not (Test-AgyPackageDir $pkg 1)) { return $null }
+    $self = $pkg
+    $parent = Split-Path -Parent $pkg
+    if (-not $parent) { return $null }
+    # Windows"全部解压缩"会多套一层以 zip 命名的文件夹
+    if ((Split-Path -Leaf $parent) -match ($script:AgyPkgPattern + '-(windows|macos)( \(\d+\))?$') -and @(Get-ChildItem -LiteralPath $parent -Force).Count -eq 1) {
+        $self = $parent
+        $parent = Split-Path -Parent $parent
+        if (-not $parent) { return $null }
+    }
+    $now = @()
+    foreach ($item in @(Get-ChildItem -LiteralPath $parent -Force -ErrorAction SilentlyContinue)) {
+        if ($item.FullName.TrimEnd('\', '/') -eq $self) { continue }
+        if ($item.Name -notmatch $script:AgyPkgPattern) { continue }
+        if ($item.PSIsContainer) { if (Test-AgyPackageDir $item.FullName) { $now += $item.FullName } }
+        elseif ($item.Name -match ($script:AgyPkgPattern + '-(windows|macos)( \(\d+\))?\.zip$')) { $now += $item.FullName }
+    }
+    return @{ Self = $self; Now = $now }
+}
+
+# 安装窗口关闭后再删除安装包文件夹（cmd 和本进程还在用它）
+function Start-AgyDeferredDelete([string]$Path) {
+    $wait = @($PID)
+    try {
+        $parentId = (Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction Stop).ParentProcessId
+        $parent = Get-Process -Id $parentId -ErrorAction Stop
+        if ($parent.ProcessName -eq 'cmd') { $wait += $parentId }
+    } catch { }
+    $lit = $Path.Replace("'", "''")
+    $cmd = "foreach (`$i in @($($wait -join ','))) { try { Wait-Process -Id `$i -Timeout 3600 -ErrorAction SilentlyContinue } catch { } }; " +
+        "Start-Sleep -Seconds 1; for (`$n = 0; `$n -lt 10 -and (Test-Path -LiteralPath '$lit'); `$n++) { Remove-Item -LiteralPath '$lit' -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }"
+    $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($cmd))
+    $ps = (Get-Process -Id $PID).Path
+    $psArgs = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $enc"
+    $cwd = [System.IO.Path]::GetTempPath()
+    if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') {
+        # conhost --headless：不弹出窗口（Windows Terminal 是默认终端时 -WindowStyle Hidden 不起作用）
+        Start-Process -FilePath 'conhost.exe' -ArgumentList "--headless `"$ps`" $psArgs" -WorkingDirectory $cwd -WindowStyle Hidden
+    } else {
+        Start-Process -FilePath $ps -ArgumentList $psArgs -WorkingDirectory $cwd
+    }
+}
+
+# 安装成功后清理：返回 @{ Removed = 已删除的名称; Deferred = $true/$false }
+function Invoke-AgyCleanup([string]$PackageRoot) {
+    $t = Get-AgyCleanupTargets $PackageRoot
+    if (-not $t) { return $null }
+    $removed = @()
+    foreach ($p in $t.Now) {
+        try { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction Stop; $removed += (Split-Path -Leaf $p) } catch { }
+    }
+    $deferred = $false
+    try { Start-AgyDeferredDelete $t.Self; $deferred = $true } catch { }
+    return @{ Removed = $removed; Deferred = $deferred }
+}

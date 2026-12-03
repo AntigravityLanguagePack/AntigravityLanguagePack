@@ -1,12 +1,17 @@
 ﻿# Install or update the Antigravity Language Pack
-#   powershell -ExecutionPolicy Bypass -File install.ps1 [-AppDir <folder>] [-Locale <code>|system] [-NoAutoHeal] [-NonInteractive]
+#   powershell -ExecutionPolicy Bypass -File install.ps1 [-AppDir <folder>] [-Locale <code>|system] [-NoAutoHeal] [-NoAutoUpdate] [-KeepDownloads] [-NonInteractive]
 # Without -Locale, an arrow-key menu asks for the language (used for these messages and as Antigravity's display language).
+# After a successful install from a downloaded package, the package folder and old downloads next to it are deleted (-KeepDownloads keeps them).
+# -FromUpdater is used by the background auto-update: it keeps the scheduled task and the message language as they are.
 [CmdletBinding()]
 param(
     [string]$AppDir,
     [string]$Locale,
     [switch]$NoAutoHeal,
-    [switch]$NonInteractive
+    [switch]$NoAutoUpdate,
+    [switch]$KeepDownloads,
+    [switch]$NonInteractive,
+    [switch]$FromUpdater
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -19,7 +24,7 @@ $failed = $false
 $default = Get-AgyDefaultLang $DataDir
 if ($Locale) {
     if ($Locale -ne 'system' -and -not (Test-AgyLang $Locale)) { Write-Err2 "Unknown -Locale: $Locale"; exit 2 }
-    $uiLang = if ($Locale -eq 'system') { $default } else { $Locale }
+    $uiLang = if ($Locale -eq 'system' -or $FromUpdater) { $default } else { $Locale }
 } elseif ($NonInteractive) {
     $uiLang = $default
     $Locale = $default
@@ -56,7 +61,7 @@ try {
     if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') {
         try { Get-ChildItem -LiteralPath $DataDir -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue } catch { }
     }
-    @{ locale = $Locale; uiLang = $uiLang; appDir = $AppDir } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $DataDir 'settings.json') -Encoding UTF8
+    @{ locale = $Locale; uiLang = $uiLang; appDir = $AppDir; autoUpdate = (-not $NoAutoUpdate) } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $DataDir 'settings.json') -Encoding UTF8
 
     # 2) Antigravity must be closed (it is never killed)
     if (-not (Wait-AppClosed $AppDir -NonInteractive:$NonInteractive)) {
@@ -74,15 +79,32 @@ try {
     Write-Info (T 'howToUninstall' (Join-Path $DataDir 'uninstall.cmd'))
     Write-AgyLog $DataDir 'install.log' "installed v$($r.version) locale=$Locale ui=$uiLang app=$AppDir"
 
-    # Auto-heal: restore the pack after any kind of Antigravity update
-    if ($NoAutoHeal) {
+    # Auto-heal: restore the pack after any kind of Antigravity update (the same task also runs the auto-update)
+    $healOn = $false
+    if ($FromUpdater) {
+        # Started by the scheduled task itself: leave it as it is
+    } elseif ($NoAutoHeal) {
         Unregister-AgyAutoHeal
         Write-Info (T 'healOff')
     } else {
-        try { if (Register-AgyAutoHeal $DataDir) { Write-Ok (T 'healOn') } } catch { Write-Warn2 (T 'healFailed' $_.Exception.Message) }
+        try { if (Register-AgyAutoHeal $DataDir) { Write-Ok (T 'healOn'); $healOn = $true } } catch { Write-Warn2 (T 'healFailed' $_.Exception.Message) }
+    }
+    if (-not $FromUpdater) {
+        if ($healOn -and -not $NoAutoUpdate) { Write-Ok (T 'autoUpdateOn') } else { Write-Info (T 'autoUpdateOff') }
     }
 
-    if (-not $NonInteractive) {
+    # Delete the downloaded package: this folder once the window closes, plus old zips and versions next to it
+    if (-not $samePlace -and -not $FromUpdater -and -not $KeepDownloads) {
+        try {
+            $c = Invoke-AgyCleanup $PackageRoot
+            if ($c) {
+                if ($c.Removed.Count -gt 0) { Write-Info (T 'cleanedOld' ($c.Removed -join ', ')) }
+                if ($c.Deferred) { Write-Info (T 'cleanupSelf' $DataDir) }
+            }
+        } catch { Write-AgyLog $DataDir 'install.log' "cleanup failed: $($_.Exception.Message)" }
+    }
+
+    if (-not $NonInteractive -and -not $FromUpdater) {
         $ans = Read-Host (T 'launchPrompt')
         if ($ans -ne 'n' -and $ans -ne 'N') { Start-AntigravityDetached $AppDir }
     }

@@ -22,6 +22,8 @@ Download the latest package from [Releases](https://github.com/AntigravityLangua
 
 The installer first asks for a language: choose it with the Up/Down arrow keys and press Enter. It is used for the installer and as Antigravity's display language.
 
+When the install succeeds, the installer cleans up after itself: the unzipped folder is deleted once its window closes, and `agy-i18n-*` zips and older unzipped versions next to it are deleted too. Add `-KeepDownloads` (Windows) or `--keep-downloads` (macOS) to keep them.
+
 ### Windows
 
 1. Unzip `agy-i18n-<version>-windows.zip`. If Smart App Control is on, right-click the zip, open Properties, and check **Unblock** before unzipping.
@@ -49,12 +51,14 @@ Antigravity updates replace `app.asar`, which removes the language pack. Two mec
 - **Update bridge.** When Antigravity installs an update, a one-shot script waits for the installer, re-applies the pack, and relaunches Antigravity.
 - **Auto-heal** (on by default). Windows: a scheduled task `\agy-i18n\AutoHeal` runs at logon and every 5 minutes. macOS: a LaunchAgent `com.agy-i18n.autoheal` runs when `app.asar` changes and every 5 minutes. Each run takes milliseconds and exits. If Antigravity is running, it waits for you to quit; it never kills the process.
 
+**Language pack updates** (on by default). The auto-heal task also checks GitHub for a new language pack release, at most once every 12 hours. A new version is downloaded, checked against the SHA-256 checksum GitHub publishes for the release, and installed in the background the next time Antigravity is closed; a notification tells you when it is done. To turn this off, run the installer with `-NoAutoUpdate` (Windows) or `--no-auto-update` (macOS). Versions before 1.4.3 cannot update themselves, so install 1.4.3 or later manually once.
+
 Logs: `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Support/agy-i18n/logs` (macOS).
 
 ## How it works
 
 - The patcher appends files to `app.asar` and adds one `require` line to the main entry. No original bytes are moved.
-- A session preload runs in an isolated world before page scripts. No debugging port, no resident process, no network access.
+- A session preload runs in an isolated world before page scripts. No debugging port and no resident process. The pack itself never goes online; only the update check above contacts GitHub.
 - Only Antigravity's own pages are translated. Embedded browser pages and external sites are ignored.
 - Text is replaced in place on existing text nodes; nodes are never added or removed. Switching back to English restores the original text.
 - Code, terminals, editors, chat messages, and conversation titles are never translated.
