@@ -39,8 +39,8 @@ Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네�
 
 ## 제거
 
-- Windows: Win+R을 누르고 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`를 붙여넣은 뒤 Enter를 누릅니다.
-- macOS: 터미널에서 `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`를 실행하거나, Finder에서 Shift+Command+G를 눌러 `~/Library/Application Support/agy-i18n`으로 이동한 뒤 `uninstall.command`를 더블클릭합니다.
+- Windows: **설정 > 앱**에서 'Antigravity 언어 팩'을(를) 찾아 **제거**를 누릅니다. 또는 Win+R을 누르고 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`를 붙여넣은 뒤 Enter를 누릅니다.
+- macOS: 홈 폴더의 '응용 프로그램' 폴더에서 **Antigravity 언어 팩 제거**을(를) 더블 클릭합니다(Finder에서 Shift+Command+H를 누른 뒤 '응용 프로그램'을 엽니다). 또는 터미널에서 `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`를 실행합니다.
 
 원본 `app.asar`는 바이트 단위로 동일하게 재구성되며 SHA-256으로 검증됩니다.
 

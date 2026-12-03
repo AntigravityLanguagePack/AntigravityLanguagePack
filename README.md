@@ -39,8 +39,8 @@ When the install succeeds, the installer cleans up after itself: the unzipped fo
 
 ## Uninstall
 
-- Windows: press Win+R, paste `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`, and press Enter.
-- macOS: run `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` in Terminal, or in Finder press Shift+Command+G, go to `~/Library/Application Support/agy-i18n`, and double-click `uninstall.command`.
+- Windows: open **Settings > Apps**, find "Antigravity Language Pack", and choose **Uninstall**. Or press Win+R, paste `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`, and press Enter.
+- macOS: double-click **Uninstall Antigravity Language Pack** in the Applications folder of your home folder (in Finder, press Shift+Command+H and open Applications). Or run `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` in Terminal.
 
 The original `app.asar` is rebuilt byte for byte and verified with SHA-256.
 

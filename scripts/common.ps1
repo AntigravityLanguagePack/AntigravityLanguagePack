@@ -159,13 +159,27 @@ function Get-AntigravityExe([string]$AppDir) {
     return $null
 }
 
-# 正在运行的、来自该安装目录的进程
+# 以 Node 模式运行脚本的辅助进程（Antigravity 的 sidecar、本语言包的 cli.js）和崩溃上报进程：
+# 不加载 app.asar，Antigravity 退出后也可能残留，不算"Antigravity 正在运行"
+function Test-AgyHelperCommandLine([string]$CommandLine) {
+    if (-not $CommandLine) { return $false }
+    return ($CommandLine -match '\s--(import|require|loader|experimental-loader)[=\s]' -or
+        $CommandLine -match '--type=crashpad-handler' -or
+        $CommandLine -match '\.(mjs|cjs|js)"?(\s|$)')
+}
+
+function Get-AgyCommandLine($Proc) {
+    try { if ($Proc.PSObject.Properties['CommandLine'] -and $Proc.CommandLine) { return [string]$Proc.CommandLine } } catch { }
+    try { return [string](Get-CimInstance Win32_Process -Filter "ProcessId=$($Proc.Id)" -ErrorAction Stop).CommandLine } catch { return $null }
+}
+
+# 正在运行的、来自该安装目录的 Antigravity 进程
 function Get-AppProcesses([string]$AppDir) {
     $sep = [System.IO.Path]::DirectorySeparatorChar
     $prefix = $AppDir.TrimEnd('\', '/') + $sep
     @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
         try { $_.Path -and $_.Path.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) } catch { $false }
-    })
+    } | Where-Object { -not (Test-AgyHelperCommandLine (Get-AgyCommandLine $_)) })
 }
 
 # 等用户自己退出 Antigravity——绝不强制结束进程
@@ -529,4 +543,40 @@ function Invoke-AgyCleanup([string]$PackageRoot) {
     $deferred = $false
     try { Start-AgyDeferredDelete $t.Self; $deferred = $true } catch { }
     return @{ Removed = $removed; Deferred = $deferred }
+}
+
+# ---------- "设置 > 应用"中的卸载入口（仅当前用户，无需管理员权限） ----------
+$script:AgyUninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\agy-i18n'
+
+function Register-AgyUninstallEntry([string]$DataDir, [string]$AppDir) {
+    if ([System.Environment]::OSVersion.Platform -ne 'Win32NT') { return $false }
+    $k = $script:AgyUninstallKey
+    $cmd = Join-Path $DataDir 'uninstall.cmd'
+    $shell = Join-Path $env:SystemRoot 'System32\cmd.exe'
+    $exe = Get-AntigravityExe $AppDir
+    $size = 0
+    try { $size = [int]((Get-ChildItem -LiteralPath $DataDir -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum / 1KB) } catch { }
+    New-Item -Path $k -Force | Out-Null
+    $strings = [ordered]@{
+        DisplayName     = (T 'toastTitle')
+        DisplayVersion  = (Get-AgyPackageVersion $DataDir)
+        Publisher       = 'Antigravity Language Pack'
+        UninstallString = "`"$shell`" /c `"`"$cmd`"`""
+        InstallLocation = $DataDir
+        DisplayIcon     = $(if ($exe) { "$exe,0" } else { $null })
+        URLInfoAbout    = 'https://github.com/AntigravityLanguagePack/AntigravityLanguagePack'
+        HelpLink        = 'https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/issues'
+        InstallDate     = (Get-Date -Format 'yyyyMMdd')
+    }
+    foreach ($n in $strings.Keys) {
+        if ($strings[$n]) { New-ItemProperty -Path $k -Name $n -Value ([string]$strings[$n]) -PropertyType String -Force | Out-Null }
+    }
+    foreach ($n in @('NoModify', 'NoRepair')) { New-ItemProperty -Path $k -Name $n -Value 1 -PropertyType DWord -Force | Out-Null }
+    if ($size -gt 0) { New-ItemProperty -Path $k -Name 'EstimatedSize' -Value $size -PropertyType DWord -Force | Out-Null }
+    return $true
+}
+
+function Unregister-AgyUninstallEntry {
+    if ([System.Environment]::OSVersion.Platform -ne 'Win32NT') { return }
+    Remove-Item -Path $script:AgyUninstallKey -Recurse -Force -ErrorAction SilentlyContinue
 }

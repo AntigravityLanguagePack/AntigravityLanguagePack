@@ -39,8 +39,8 @@ Une fois l'installation réussie, le programme d'installation fait le ménage : 
 
 ## Désinstallation
 
-- Windows : appuyez sur Win+R, collez `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`, puis appuyez sur Entrée.
-- macOS : exécutez `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` dans Terminal, ou dans le Finder appuyez sur Maj+Commande+G, allez dans `~/Library/Application Support/agy-i18n` et double-cliquez sur `uninstall.command`.
+- Windows : ouvrez **Paramètres > Applications**, trouvez « Pack de langue Antigravity » et choisissez **Désinstaller**. Ou appuyez sur Win+R, collez `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`, puis appuyez sur Entrée.
+- macOS : double-cliquez sur **Désinstaller le pack de langue Antigravity** dans le dossier Applications de votre dossier personnel (dans le Finder, appuyez sur Maj+Commande+H et ouvrez Applications). Ou exécutez `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` dans Terminal.
 
 Le `app.asar` d'origine est reconstruit octet par octet et vérifié par SHA-256.
 

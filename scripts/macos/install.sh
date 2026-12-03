@@ -68,6 +68,7 @@ log_to install.log "installed v$(json_get "$R" version) locale=$LOCALE ui=$AGY_U
 info ''
 info "$(t howToSwitch)"
 info "$(t howToUninstall "$AGY_DATA_DIR/uninstall.command")"
+if SC="$(add_uninstaller_shortcut)"; then info "$(t uninstallShortcutMac "$SC")"; fi
 # Auto-heal (the same LaunchAgent also runs the auto-update). When started by it, leave it alone: re-registering would stop it.
 HEALON=0
 if [ "$FROMUPD" = "1" ]; then

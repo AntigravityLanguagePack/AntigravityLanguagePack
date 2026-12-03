@@ -77,6 +77,8 @@ try {
     Write-Info ''
     Write-Info (T 'howToSwitch')
     Write-Info (T 'howToUninstall' (Join-Path $DataDir 'uninstall.cmd'))
+    # Uninstall entry in Settings > Apps (the downloaded package is deleted below, so this is the easy way back)
+    try { if (Register-AgyUninstallEntry $DataDir $AppDir) { Write-Info (T 'uninstallListedWin' (T 'toastTitle')) } } catch { Write-AgyLog $DataDir 'install.log' "uninstall entry failed: $($_.Exception.Message)" }
     Write-AgyLog $DataDir 'install.log' "installed v$($r.version) locale=$Locale ui=$uiLang app=$AppDir"
 
     # Auto-heal: restore the pack after any kind of Antigravity update (the same task also runs the auto-update)

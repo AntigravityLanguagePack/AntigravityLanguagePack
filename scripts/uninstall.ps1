@@ -37,9 +37,12 @@ try {
     if ($r.status -eq 'not-patched') { Write-Ok (T 'notPatched') } else { Write-Ok (T 'restored') }
 
     Unregister-AgyAutoHeal
+    Unregister-AgyUninstallEntry
     if (-not $KeepFiles -and (Test-Path -LiteralPath $script:AgyDataDir)) {
         Set-Location -LiteralPath ([System.IO.Path]::GetTempPath())
         Remove-Item -LiteralPath $script:AgyDataDir -Recurse -Force -ErrorAction SilentlyContinue
+        # What is still in use (this window's uninstall.cmd, its working folder) goes once the window closes
+        if (Test-Path -LiteralPath $script:AgyDataDir) { try { Start-AgyDeferredDelete $script:AgyDataDir } catch { } }
         Write-Ok (T 'deleted' $script:AgyDataDir)
     }
     Write-Info (T 'configNote')

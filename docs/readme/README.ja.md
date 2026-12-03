@@ -39,8 +39,8 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 
 ## アンインストール
 
-- Windows: Win+R を押し、`%LOCALAPPDATA%\agy-i18n\uninstall.cmd` を貼り付けて Enter を押します。
-- macOS: ターミナルで `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` を実行するか、Finder で Shift+Command+G を押して `~/Library/Application Support/agy-i18n` に移動し、`uninstall.command` をダブルクリックします。
+- Windows: **[設定] > [アプリ]** で「Antigravity 言語パック」を探し、**[アンインストール]** を選びます。または Win+R を押し、`%LOCALAPPDATA%\agy-i18n\uninstall.cmd` を貼り付けて Enter を押します。
+- macOS: ホームフォルダーの「アプリケーション」フォルダーにある **Antigravity 言語パックをアンインストール** をダブルクリックします (Finder で Shift+Command+H を押し、「アプリケーション」を開きます)。またはターミナルで `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` を実行します。
 
 元の `app.asar` はバイト単位で再構築され、SHA-256 で検証されます。
 
