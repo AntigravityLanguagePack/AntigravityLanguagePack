@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
 # Install or update the Antigravity Language Pack (macOS)
-#   bash install.sh [--app /Applications/Antigravity.app] [--locale <code>|system] [--no-auto-heal] [--non-interactive]
+#   bash install.sh [--app /Applications/Antigravity.app] [--locale <code>|system] [--no-auto-heal] [--no-auto-update] [--keep-downloads] [--non-interactive]
 # Without --locale, an arrow-key menu asks for the language (used for these messages and as Antigravity's display language).
+# After a successful install from a downloaded package, the package folder and old downloads next to it are deleted (--keep-downloads keeps them).
+# --from-updater is used by the background auto-update: it keeps the LaunchAgent and the message language as they are.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/../.." && pwd)"
 . "$HERE/common.sh"
 
-APP_ARG=""; LOCALE=""; NONINT=0; NOHEAL=0
+APP_ARG=""; LOCALE=""; NONINT=0; NOHEAL=0; NOUPDATE=0; KEEPDL=0; FROMUPD=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --app) APP_ARG="$2"; shift 2 ;;
     --locale) LOCALE="$2"; shift 2 ;;
     --no-auto-heal) NOHEAL=1; shift ;;
     --non-interactive) NONINT=1; shift ;;
+    --no-auto-update) NOUPDATE=1; shift ;;
+    --keep-downloads) KEEPDL=1; shift ;;
+    --from-updater) FROMUPD=1; NONINT=1; shift ;;
     *) err "Unknown option: $1"; exit 2 ;;
   esac
 done
@@ -22,7 +27,7 @@ done
 DEFAULT="$(default_lang)"
 if [ -n "$LOCALE" ]; then
   if [ "$LOCALE" != "system" ] && ! is_lang "$LOCALE"; then err "Unknown --locale: $LOCALE"; exit 2; fi
-  if [ "$LOCALE" = "system" ]; then AGY_UI_LANG="$DEFAULT"; else AGY_UI_LANG="$LOCALE"; fi
+  if [ "$LOCALE" = "system" ] || [ "$FROMUPD" = "1" ]; then AGY_UI_LANG="$DEFAULT"; else AGY_UI_LANG="$LOCALE"; fi
 elif [ "$NONINT" = "1" ]; then
   AGY_UI_LANG="$DEFAULT"; LOCALE="$DEFAULT"
 else
@@ -45,7 +50,8 @@ if [ "$PKG" != "$AGY_DATA_DIR" ]; then
   done
 fi
 chmod +x "$AGY_DATA_DIR"/scripts/macos/*.sh "$AGY_DATA_DIR"/*.command 2>/dev/null || true
-printf '{"locale":"%s","uiLang":"%s","appDir":"%s"}\n' "$LOCALE" "$AGY_UI_LANG" "$APP" > "$AGY_DATA_DIR/settings.json"
+AUTOUPD=true; [ "$NOUPDATE" = "1" ] && AUTOUPD=false
+printf '{"locale":"%s","uiLang":"%s","appDir":"%s","autoUpdate":%s}\n' "$LOCALE" "$AGY_UI_LANG" "$APP" "$AUTOUPD" > "$AGY_DATA_DIR/settings.json"
 
 # 2) Antigravity must be closed (it is never killed)
 if ! wait_app_closed "$APP" "$NONINT"; then warn "$(t cancelled)"; exit 3; fi
@@ -62,10 +68,25 @@ log_to install.log "installed v$(json_get "$R" version) locale=$LOCALE ui=$AGY_U
 info ''
 info "$(t howToSwitch)"
 info "$(t howToUninstall "$AGY_DATA_DIR/uninstall.command")"
-if [ "$NOHEAL" = "1" ]; then
+# Auto-heal (the same LaunchAgent also runs the auto-update). When started by it, leave it alone: re-registering would stop it.
+HEALON=0
+if [ "$FROMUPD" = "1" ]; then
+  :
+elif [ "$NOHEAL" = "1" ]; then
   unregister_auto_heal; info "$(t healOff)"
 elif register_auto_heal "$APP"; then
-  ok "$(t healOn)"
+  ok "$(t healOn)"; HEALON=1
+fi
+if [ "$FROMUPD" != "1" ]; then
+  if [ "$HEALON" = "1" ] && [ "$NOUPDATE" != "1" ]; then ok "$(t autoUpdateOn)"; else info "$(t autoUpdateOff)"; fi
+fi
+
+# Delete the downloaded package: this folder once the window closes, plus old zips and versions next to it
+if [ "$PKG" != "$AGY_DATA_DIR" ] && [ "$FROMUPD" != "1" ] && [ "$KEEPDL" != "1" ]; then
+  if cleanup_downloads "$PKG" "$PPID"; then
+    [ -n "$AGY_CLEANED" ] && info "$(t cleanedOld "$AGY_CLEANED")"
+    info "$(t cleanupSelf "$AGY_DATA_DIR")"
+  fi
 fi
 
 if [ "$NONINT" != "1" ]; then

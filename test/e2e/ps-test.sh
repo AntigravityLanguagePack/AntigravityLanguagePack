@@ -7,11 +7,16 @@ PWSH="${PWSH:-pwsh}"
 W="$(mktemp -d)"
 export LOCALAPPDATA="$W/LocalAppData"
 APP="$LOCALAPPDATA/Programs/antigravity"
+DATA="$LOCALAPPDATA/agy-i18n"
+# 测试中绝不访问真实的 GitHub：自动更新指向一个不存在的本地地址，需要时再换成本地测试服务器
+export AGY_I18N_UPDATE_API="http://127.0.0.1:9/latest.json"
+export NO_PROXY="127.0.0.1,localhost${NO_PROXY:+,$NO_PROXY}" no_proxy="127.0.0.1,localhost${no_proxy:+,$no_proxy}"
 mkdir -p "$APP/resources"
 pass=0; fail=0
 ok() { echo "✔ $1"; pass=$((pass+1)); }
 bad() { echo "✘ $1"; fail=$((fail+1)); }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
+pkg_v() { node -p "require('$1/package.json').version"; }
 
 make_asar() { # $1 = version
   local s="$W/src-$1"; mkdir -p "$s/dist"
@@ -82,6 +87,45 @@ S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
 NEWORIG=$(node -e "
 const p=require('$ROOT/src/patcher/patch.js');const a=require('$ROOT/src/patcher/asar.js');
 const f='$APP/resources/app.asar';const i=a.readHeader(f);console.log(p.getMarker(f,i).originalSha256)")
+
+# 安装后清理下载的安装包（从"下载"文件夹里解压出的安装包运行）
+. "$ROOT/test/e2e/update-lib.sh"
+DL="$W/Downloads"; make_download_dir "$DL" windows
+"$PWSH" -NoProfile -File "$DL/agy-i18n-9.0.1/scripts/install.ps1" -NonInteractive -Locale zh-CN > "$W/c1.txt" 2>&1
+grep -q '已删除旧的安装包' "$W/c1.txt" && grep -q '自动删除' "$W/c1.txt" && ok "清理：安装程序提示了清理结果" || { bad "清理提示"; cat "$W/c1.txt"; }
+check_download_dir "$DL" windows
+grep -Eq '"autoUpdate": *true' "$DATA/settings.json" && ok "settings.json 默认开启自动更新" || { bad "autoUpdate 设置"; cat "$DATA/settings.json"; }
+
+# 自动更新（任务计划触发的 auto-heal.ps1 检查 GitHub 最新版本）
+SRV="$W/server"; start_update_server "$SRV"
+make_update_pkg 9.1.0 windows "$SRV"
+write_latest 9.1.0 windows "$SRV" "$(printf '0%.0s' $(seq 64))"
+rm -f "$DATA/updates/last-check"
+"$PWSH" -NoProfile -File "$HEAL" > "$W/s0.txt" 2>&1
+[ "$(pkg_v "$DATA")" != "9.1.0" ] && grep -q 'SHA-256 mismatch' "$DATA/logs/self-update.log" && [ -z "$(ls "$DATA/updates" | grep agy-i18n)" ] && ok "自动更新：校验值不符时不安装并删除下载" || { bad "校验失败处理"; cat "$W/s0.txt" "$DATA/logs/self-update.log"; ls -la "$DATA/updates"; }
+n=$(wc -l < "$SRV/requests.log")
+"$PWSH" -NoProfile -File "$HEAL" > /dev/null 2>&1
+[ "$(wc -l < "$SRV/requests.log")" = "$n" ] && ok "自动更新：12 小时内不重复联网检查" || bad "重复检查"
+make_update_pkg 9.1.0 windows "$SRV"; rm -f "$DATA/updates/last-check"
+cp "$(command -v node)" "$APP/Antigravity-helper"; "$APP/Antigravity-helper" -e "setTimeout(()=>{},30000)" & SP=$!; sleep 1
+"$PWSH" -NoProfile -File "$HEAL" > "$W/s1.txt" 2>&1
+alive=0; kill -0 $SP 2>/dev/null && alive=1
+[ $alive -eq 1 ] && [ "$(pkg_v "$DATA")" != "9.1.0" ] && [ -f "$DATA/updates/agy-i18n-9.1.0/.verified" ] && ok "自动更新：Antigravity 运行中只下载，不安装、不结束进程" || { bad "运行中更新 alive=$alive"; cat "$W/s1.txt" "$DATA/logs/self-update.log"; }
+kill $SP 2>/dev/null; wait $SP 2>/dev/null; rm -f "$APP/Antigravity-helper"
+"$PWSH" -NoProfile -File "$HEAL" > "$W/s2.txt" 2>&1
+S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
+[ "$(pkg_v "$DATA")" = "9.1.0" ] && echo "$S" | grep -q '"payloadVersion":"9.1.0"' && grep -q 'updated to v9.1.0' "$DATA/logs/self-update.log" && ok "自动更新：Antigravity 退出后安装了新版本 9.1.0" || { bad "自动更新安装"; cat "$W/s2.txt" "$DATA/logs/self-update.log"; echo "$S"; }
+[ -z "$(ls "$DATA/updates" | grep -v last-check)" ] && ok "自动更新：安装后删除了下载的文件" || { bad "更新残留"; ls -la "$DATA/updates"; }
+grep -Eq '"uiLang": *"zh-CN"' "$DATA/settings.json" && grep -Eq '"locale": *"zh-CN"' "$DATA/settings.json" && ok "自动更新：保留语言设置" || { bad "语言设置"; cat "$DATA/settings.json"; }
+rm -f "$DATA/updates/last-check"
+"$PWSH" -NoProfile -File "$HEAL" > /dev/null 2>&1
+grep -q 'up to date (installed v9.1.0, latest v9.1.0)' "$DATA/logs/self-update.log" && ok "自动更新：已是最新时不做改动" || { bad "最新版本判断"; cat "$DATA/logs/self-update.log"; }
+node -e "const f=process.argv[1],fs=require('fs');const s=JSON.parse(fs.readFileSync(f,'utf8').replace(/^﻿/,''));s.autoUpdate=false;fs.writeFileSync(f,JSON.stringify(s))" "$DATA/settings.json"
+rm -f "$DATA/updates/last-check"
+n=$(wc -l < "$SRV/requests.log")
+"$PWSH" -NoProfile -File "$HEAL" > /dev/null 2>&1
+[ "$(wc -l < "$SRV/requests.log")" = "$n" ] && ok "自动更新：autoUpdate=false 时不联网" || bad "关闭自动更新无效"
+kill $UPDATE_SERVER_PID 2>/dev/null; wait $UPDATE_SERVER_PID 2>/dev/null
 
 # 5) 卸载：逐字节还原（新版本的原版）并删除数据目录
 "$PWSH" -NoProfile -File "$LOCALAPPDATA/agy-i18n/scripts/uninstall.ps1" -NonInteractive > "$W/u1.txt" 2>&1; c=$?

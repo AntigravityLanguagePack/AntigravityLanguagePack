@@ -1,4 +1,4 @@
-﻿# 自动修复：发现 Antigravity 更新后语言包丢失，就自动装回去。
+﻿# 自动修复：发现 Antigravity 更新后语言包丢失，就自动装回去；顺带检查语言包本身的新版本（见 Invoke-AgySelfUpdate）。
 # 由任务计划"agy-i18n\自动修复"在登录时和每 5 分钟触发一次（隐藏运行，几十毫秒后退出）。
 #   - 补丁还在：立即退出
 #   - 补丁没了且 Antigravity 未运行：直接重新安装
@@ -25,6 +25,9 @@ try {
         try { $AppDir = Find-AntigravityDir $null } catch { exit 0 }   # Antigravity 被卸载或移动
     }
     $asar = Join-Path $AppDir 'resources\app.asar'
+
+    # 自动更新：GitHub 发布新版本后，在 Antigravity 关闭时安装（每 12 小时最多联网检查一次）
+    try { [void](Invoke-AgySelfUpdate $DataDir $AppDir $locale) } catch { Write-AgyLog $DataDir 'self-update.log' "error: $($_.Exception.Message)" }
 
     # 快速路径：补丁还在
     if (Test-AsarPatched $asar) { exit 0 }

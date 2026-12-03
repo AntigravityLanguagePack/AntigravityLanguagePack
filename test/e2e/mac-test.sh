@@ -7,12 +7,16 @@ PKG="${PKG:-$ROOT}"
 W="$(mktemp -d)"
 export HOME="$W/home"; mkdir -p "$HOME"
 export AGY_DATA_DIR="$HOME/Library/Application Support/agy-i18n"
+# 测试中绝不访问真实的 GitHub：自动更新指向一个不存在的本地地址，需要时再换成本地测试服务器
+export AGY_I18N_UPDATE_API="http://127.0.0.1:9/latest.json"
+export NO_PROXY="127.0.0.1,localhost${NO_PROXY:+,$NO_PROXY}" no_proxy="127.0.0.1,localhost${no_proxy:+,$no_proxy}"
 APP="$W/Applications/Antigravity.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks/Electron Framework.framework"
 pass=0; fail=0
 ok() { echo "✔ $1"; pass=$((pass+1)); }
 bad() { echo "✘ $1"; fail=$((fail+1)); }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
+pkg_v() { node -p "require('$1/package.json').version"; }
 make_asar() {
   local s="$W/src-$1"; mkdir -p "$s/dist"
   echo "{\"name\":\"antigravity\",\"version\":\"$1\",\"main\":\"dist/main.js\"}" > "$s/package.json"
@@ -77,6 +81,45 @@ S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
 [ $alive -eq 1 ] && [ $waited -eq 1 ] && echo "$S" | grep -q '"patched":true' && echo "$S" | grep -q '"appVersion":"2.38.0"' && ok "自动修复：运行中等待退出后再装，且不结束进程" || { bad "自动修复（运行中）alive=$alive waited=$waited"; cat "$W/h2.txt" "$AGY_DATA_DIR/logs/heal.log"; }
 [ ! -d "$AGY_DATA_DIR/.heal.lock" ] && ok "自动修复：结束后释放锁" || bad "锁未释放"
 NEWORIG=$(node -e "const p=require('$ROOT/src/patcher/patch.js');const a=require('$ROOT/src/patcher/asar.js');const f='$APP/Contents/Resources/app.asar';console.log(p.getMarker(f,a.readHeader(f)).originalSha256)")
+
+# 安装后清理下载的安装包（从"下载"文件夹里解压出的安装包运行）
+. "$ROOT/test/e2e/update-lib.sh"
+DL="$W/Downloads"; make_download_dir "$DL" macos
+bash -c 'bash "$1/scripts/macos/install.sh" --app "$2" --non-interactive; true' _ "$DL/agy-i18n-9.0.1" "$APP" > "$W/c1.txt" 2>&1
+grep -q '已删除旧的安装包' "$W/c1.txt" && grep -q '自动删除' "$W/c1.txt" && ok "清理：安装程序提示了清理结果" || { bad "清理提示"; cat "$W/c1.txt"; }
+check_download_dir "$DL" macos
+grep -q '"autoUpdate":true' "$AGY_DATA_DIR/settings.json" && ok "settings.json 默认开启自动更新" || bad "autoUpdate 设置"
+
+# 自动更新（LaunchAgent 触发的 auto-heal.sh 检查 GitHub 最新版本）
+SRV="$W/server"; start_update_server "$SRV"
+make_update_pkg 9.1.0 macos "$SRV"
+write_latest 9.1.0 macos "$SRV" "$(printf '0%.0s' $(seq 64))"
+rm -f "$AGY_DATA_DIR/updates/last-check"
+bash "$HEAL" > "$W/s0.txt" 2>&1
+[ "$(pkg_v "$AGY_DATA_DIR")" != "9.1.0" ] && grep -q 'SHA-256 mismatch' "$AGY_DATA_DIR/logs/self-update.log" && [ -z "$(ls "$AGY_DATA_DIR/updates" | grep agy-i18n)" ] && ok "自动更新：校验值不符时不安装并删除下载" || { bad "校验失败处理"; cat "$W/s0.txt" "$AGY_DATA_DIR/logs/self-update.log"; }
+n=$(wc -l < "$SRV/requests.log")
+bash "$HEAL" > /dev/null 2>&1
+[ "$(wc -l < "$SRV/requests.log")" = "$n" ] && ok "自动更新：12 小时内不重复联网检查" || bad "重复检查"
+make_update_pkg 9.1.0 macos "$SRV"; rm -f "$AGY_DATA_DIR/updates/last-check"
+cp "$(command -v node)" "$APP/Contents/MacOS/helper"; "$APP/Contents/MacOS/helper" -e "setTimeout(()=>{},30000)" & SP=$!; sleep 1
+bash "$HEAL" > "$W/s1.txt" 2>&1
+alive=0; kill -0 $SP 2>/dev/null && alive=1
+[ $alive -eq 1 ] && [ "$(pkg_v "$AGY_DATA_DIR")" != "9.1.0" ] && [ -f "$AGY_DATA_DIR/updates/agy-i18n-9.1.0/.verified" ] && ok "自动更新：Antigravity 运行中只下载，不安装、不结束进程" || { bad "运行中更新 alive=$alive"; cat "$W/s1.txt" "$AGY_DATA_DIR/logs/self-update.log"; }
+kill $SP 2>/dev/null; wait $SP 2>/dev/null; rm -f "$APP/Contents/MacOS/helper"
+bash "$HEAL" > "$W/s2.txt" 2>&1
+S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
+[ "$(pkg_v "$AGY_DATA_DIR")" = "9.1.0" ] && echo "$S" | grep -q '"payloadVersion":"9.1.0"' && grep -q 'updated to v9.1.0' "$AGY_DATA_DIR/logs/self-update.log" && ok "自动更新：Antigravity 退出后安装了新版本 9.1.0" || { bad "自动更新安装"; cat "$W/s2.txt" "$AGY_DATA_DIR/logs/self-update.log"; echo "$S"; }
+[ ! -e "$AGY_DATA_DIR/updates/agy-i18n-9.1.0" ] && [ -z "$(ls "$AGY_DATA_DIR/updates" | grep -v last-check)" ] && ok "自动更新：安装后删除了下载的文件" || { bad "更新残留"; ls -la "$AGY_DATA_DIR/updates"; }
+grep -q '"uiLang":"zh-CN"' "$AGY_DATA_DIR/settings.json" && grep -q '"locale":"zh-CN"' "$AGY_DATA_DIR/settings.json" && ok "自动更新：保留语言设置" || { bad "语言设置"; cat "$AGY_DATA_DIR/settings.json"; }
+[ ! -d "$AGY_DATA_DIR/.heal.lock" ] && ok "自动更新：结束后释放锁" || bad "锁未释放"
+rm -f "$AGY_DATA_DIR/updates/last-check"
+bash "$HEAL" > /dev/null 2>&1
+grep -q 'up to date (installed v9.1.0, latest v9.1.0)' "$AGY_DATA_DIR/logs/self-update.log" && ok "自动更新：已是最新时不做改动" || { bad "最新版本判断"; cat "$AGY_DATA_DIR/logs/self-update.log"; }
+sed -i.bak 's/"autoUpdate":true/"autoUpdate":false/' "$AGY_DATA_DIR/settings.json"; rm -f "$AGY_DATA_DIR/settings.json.bak" "$AGY_DATA_DIR/updates/last-check"
+n=$(wc -l < "$SRV/requests.log")
+bash "$HEAL" > /dev/null 2>&1
+[ "$(wc -l < "$SRV/requests.log")" = "$n" ] && ok "自动更新：autoUpdate=false 时不联网" || bad "关闭自动更新无效"
+kill $UPDATE_SERVER_PID 2>/dev/null; wait $UPDATE_SERVER_PID 2>/dev/null
 
 bash "$AGY_DATA_DIR/scripts/macos/uninstall.sh" --app "$APP" --non-interactive > "$W/u1.txt" 2>&1; c=$?
 [ $c -eq 0 ] && [ "$(sha "$APP/Contents/Resources/app.asar")" = "$NEWORIG" ] && ok "uninstall.sh 逐字节还原原版（签名随之恢复有效）" || { bad "卸载 (exit $c)"; cat "$W/u1.txt"; }
