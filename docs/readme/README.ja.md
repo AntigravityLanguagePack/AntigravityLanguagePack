@@ -16,7 +16,7 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 
 ## インストール
 
-[Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases) から最新のパッケージをダウンロードします。
+[Releases](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/releases) から最新のパッケージをダウンロードします。
 
 インストーラーは最初に言語を選択します。上下の矢印キーで選び、Enter で確定します。選んだ言語はインストーラーの表示と Antigravity の表示言語に使われます。
 
@@ -72,7 +72,7 @@ Antigravity の新しいバージョンではテキストが追加されます�
 
 1. Antigravity を開き、英語のテキストが表示されるページを開きます。
 2. `extract-strings.cmd` または `node src/extract-strings.js` を実行します。
-3. デスクトップに生成された `agy-missing-strings.json` を [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml) に添付します。
+3. デスクトップに生成された `agy-missing-strings.json` を [issue](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/issues/new?template=missing-translation.yml) に添付します。
 4. 未翻訳のテキストが写っているスクリーンショットを添付します。アップロードする前に、名前、メールアドレス、アイコン、会話のタイトル、ファイルパス、プロジェクト名などの個人情報を切り取るかぼかしてください。
 
 このツールはローカルの UI キャッシュと `app.asar` を読み取るだけで、何も変更しません。

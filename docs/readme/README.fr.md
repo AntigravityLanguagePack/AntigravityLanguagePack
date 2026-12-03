@@ -16,7 +16,7 @@ Chaque langue comprend plus de 5 400 chaînes et 127 modèles pour le texte dyna
 
 ## Installation
 
-Téléchargez la dernière version du paquet depuis [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases).
+Téléchargez la dernière version du paquet depuis [Releases](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/releases).
 
 Le programme d'installation demande d'abord une langue : choisissez-la avec les flèches haut et bas, puis appuyez sur Entrée. Cette langue est utilisée par le programme d'installation et comme langue d'affichage d'Antigravity.
 
@@ -72,7 +72,7 @@ Les nouvelles versions d'Antigravity ajoutent du texte. Pour le signaler :
 
 1. Ouvrez Antigravity et parcourez les pages qui affichent du texte en anglais.
 2. Exécutez `extract-strings.cmd` (extraire les textes non traduits, Windows) ou `node src/extract-strings.js`.
-3. Joignez à [une issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml) le fichier `agy-missing-strings.json` généré sur votre bureau.
+3. Joignez à [une issue](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/issues/new?template=missing-translation.yml) le fichier `agy-missing-strings.json` généré sur votre bureau.
 4. Ajoutez une capture d'écran du texte non traduit. Avant de l'envoyer, recadrez ou floutez les informations personnelles : nom, adresse e-mail, photo de profil, titres de conversations, chemins de fichiers et noms de projets.
 
 L'outil lit uniquement le cache local de l'interface et `app.asar`, et ne modifie rien.

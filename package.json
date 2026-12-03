@@ -1,7 +1,7 @@
 {
   "name": "antigravity-language-pack",
   "version": "1.4.0",
-  "description": "Antigravity 桌面端原生语言包：在 设置 → 外观 中用原生下拉框切换界面语言（English / 简体中文 / 繁體中文），支持 Windows 与 macOS",
+  "description": "Native UI language switching for the Google Antigravity desktop app. Pick a language in Settings > Appearance > Display Language. 10 languages, Windows and macOS.",
   "keywords": [
     "antigravity",
     "google-antigravity",
@@ -16,13 +16,13 @@
     "windows",
     "macos"
   ],
-  "homepage": "https://github.com/Lucas0623z/AntigravityLanguagePack#readme",
+  "homepage": "https://github.com/AntigravityLanguagePack/AntigravityLanguagePack#readme",
   "bugs": {
-    "url": "https://github.com/Lucas0623z/AntigravityLanguagePack/issues"
+    "url": "https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lucas0623z/AntigravityLanguagePack.git"
+    "url": "git+https://github.com/AntigravityLanguagePack/AntigravityLanguagePack.git"
   },
   "license": "MIT",
   "author": "Lucas0623z (https://github.com/Lucas0623z)",

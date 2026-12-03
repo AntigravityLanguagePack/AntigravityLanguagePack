@@ -16,7 +16,7 @@ Each language has 5,400+ strings and 127 templates for dynamic text (counts, dur
 
 ## Install
 
-Download the latest package from [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases).
+Download the latest package from [Releases](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/releases).
 
 The installer first asks for a language: choose it with the Up/Down arrow keys and press Enter. It is used for the installer and as Antigravity's display language.
 
@@ -72,7 +72,7 @@ New Antigravity versions add new text. To report it:
 
 1. Open Antigravity and visit the pages that show English text.
 2. Run `extract-strings.cmd` or `node src/extract-strings.js`.
-3. Attach the generated `agy-missing-strings.json` from your desktop to [an issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml).
+3. Attach the generated `agy-missing-strings.json` from your desktop to [an issue](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/issues/new?template=missing-translation.yml).
 4. Add a screenshot of the untranslated text. Before uploading, crop or blur personal information such as your name, email address, avatar, conversation titles, file paths, and project names.
 
 The tool reads the local UI cache and `app.asar` only and changes nothing.

@@ -16,7 +16,7 @@
 
 ## Установка
 
-Скачайте последний пакет на странице [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases).
+Скачайте последний пакет на странице [Releases](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/releases).
 
 Сначала установщик предлагает выбрать язык: выберите его клавишами со стрелками вверх и вниз и нажмите Enter. Этот язык используется в установщике и как язык интерфейса Antigravity.
 
@@ -72,7 +72,7 @@
 
 1. Откройте Antigravity и зайдите на страницы, где отображается английский текст.
 2. Запустите `extract-strings.cmd` или `node src/extract-strings.js`.
-3. Приложите к [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml) созданный на рабочем столе файл `agy-missing-strings.json`.
+3. Приложите к [issue](https://github.com/AntigravityLanguagePack/AntigravityLanguagePack/issues/new?template=missing-translation.yml) созданный на рабочем столе файл `agy-missing-strings.json`.
 4. Приложите снимок экрана с непереведенным текстом. Перед загрузкой обрежьте или размойте личные данные: имя, адрес электронной почты, аватар, названия бесед, пути к файлам и названия проектов.
 
 Инструмент только читает локальный кеш интерфейса и `app.asar` и ничего не изменяет.
