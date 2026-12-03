@@ -31,10 +31,32 @@ function createPicker(win, deps) {
   function loadLearned() {
     try {
       const raw = win.localStorage.getItem(POPOVER_STYLE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const data = raw ? JSON.parse(raw) : null;
+      // v1 只记了内层列表的 class（背景在外层时会透明），丢弃重新学习
+      return data && data.v === 2 ? data : null;
     } catch (_) {
       return null;
     }
+  }
+
+  function isTransparent(color) {
+    if (!color || color === 'transparent') return true;
+    const m = /rgba\((?:[^,]+,){3}\s*([\d.]+)\s*\)/.exec(color);
+    return !!m && parseFloat(m[1]) === 0;
+  }
+
+  /** 从 el 向上找第一个有不透明背景的元素（最多 depth 层，不含 body/html） */
+  function opaqueAncestor(el, depth) {
+    let cur = el;
+    for (let i = 0; cur && i < depth; i++, cur = cur.parentElement) {
+      if (cur === doc.body || cur === doc.documentElement) return null;
+      try {
+        if (!isTransparent(win.getComputedStyle(cur).backgroundColor)) return cur;
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
   }
 
   function learnFrom(listbox) {
@@ -54,12 +76,14 @@ function createPicker(win, deps) {
           };
         }
       }
-      const panel = listbox.closest('[data-radix-popper-content-wrapper]') ? listbox : listbox;
+      // 背景可能在外层容器上：记下真正有不透明背景的那一层
+      const panel = opaqueAncestor(listbox, 5);
       const data = {
-        listClass: String(panel.getAttribute('class') || ''),
+        listClass: String(listbox.getAttribute('class') || ''),
+        panelClass: panel && panel !== listbox ? String(panel.getAttribute('class') || '') : '',
         optionClass: String(option.getAttribute('class') || ''),
         indicator,
-        v: 1,
+        v: 2,
       };
       if (!data.optionClass && !data.listClass) return;
       learned = data;
@@ -282,7 +306,8 @@ function createPicker(win, deps) {
     pop.setAttribute('aria-label', state.labels.title);
     pop.tabIndex = -1;
     const fallbackList = 'agy-i18n-popover';
-    pop.className = learned && learned.listClass ? learned.listClass : fallbackList;
+    const learnedClass = learned ? [learned.panelClass, learned.listClass].filter(Boolean).join(' ') : '';
+    pop.className = learnedClass || fallbackList;
     // 定位只用最少的内联样式，外观交给原生 class / 主题变量
     Object.assign(pop.style, { position: 'fixed', zIndex: '2147483646', maxHeight: '320px', overflowY: 'auto' });
     if (!learned) pop.classList.add(fallbackList);
@@ -338,6 +363,7 @@ function createPicker(win, deps) {
     });
 
     doc.body.appendChild(pop);
+    ensureOpaque(pop, trigger);
     position(pop, trigger);
     trigger.setAttribute('aria-expanded', 'true');
     const onOutside = (ev) => {
@@ -359,6 +385,20 @@ function createPicker(win, deps) {
       },
     };
     focusItem(active);
+  }
+
+  // 保险：弹层背景必须不透明；否则补上设置面板自己的背景色
+  function ensureOpaque(pop, trigger) {
+    try {
+      if (!isTransparent(win.getComputedStyle(pop).backgroundColor)) return;
+      pop.classList.add('agy-i18n-popover');
+      if (!isTransparent(win.getComputedStyle(pop).backgroundColor)) return;
+      const anc = opaqueAncestor(trigger.parentElement, 40);
+      const dark = win.matchMedia && win.matchMedia('(prefers-color-scheme: dark)').matches;
+      pop.style.backgroundColor = anc ? win.getComputedStyle(anc).backgroundColor : dark ? '#1f1f22' : '#ffffff';
+    } catch (_) {
+      /* ignore */
+    }
   }
 
   function checkMark() {

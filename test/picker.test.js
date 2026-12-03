@@ -103,7 +103,7 @@ test('学习原生下拉弹层的 class 与勾选图标，之后直接复用', a
   const trig = doc.querySelector('[data-agy-i18n="language-row"] [role="combobox"]');
   trig.click();
   const pop = doc.querySelector('[data-agy-i18n="language-popover"]');
-  assert.strictEqual(pop.className, 'native-list bg-popover rounded-md');
+  for (const c of ['native-list', 'bg-popover', 'rounded-md']) assert.ok(pop.classList.contains(c), pop.className);
   const sel = pop.querySelector('[aria-selected="true"]');
   assert.strictEqual(sel.className, 'native-option px-2');
   assert.ok(sel.querySelector('.native-ind svg path'), '复用原生勾选图标');
@@ -177,4 +177,31 @@ test('原生 <select> 模板：直接使用系统原生下拉框', async () => {
   sel.value = 'en';
   sel.dispatchEvent(new win.Event('change', { bubbles: true }));
   assert.deepStrictEqual(chosen, ['en']);
+});
+
+test('原生下拉的背景在外层容器上：学到外层 class，弹层不透明', async () => {
+  const { doc } = await setup();
+  const native = doc.createElement('div');
+  native.innerHTML = '<div data-radix-popper-content-wrapper><div class="native-panel bg-popover" style="background-color: rgb(30, 30, 30)"><div role="listbox" class="native-list"><div role="option" class="native-option" aria-selected="true"><span>Inter</span></div></div></div></div>';
+  doc.body.appendChild(native);
+  await tick(30);
+  native.remove();
+  doc.querySelector('[data-agy-i18n="language-row"] [role="combobox"]').click();
+  const pop = doc.querySelector('[data-agy-i18n="language-popover"]');
+  assert.ok(pop.classList.contains('native-panel') && pop.classList.contains('bg-popover'), pop.className);
+  assert.ok(pop.classList.contains('native-list'));
+});
+
+test('学不到不透明背景时，弹层自动使用设置面板自身的背景色（不会透明）', async () => {
+  const html = `<!doctype html><body><div class="settings-panel" style="background-color: rgb(20, 21, 22)"><div class="space-y-2"><h3>Appearance</h3><div class="agy-card" id="appearance-card">
+    ${require('./settings-page.js').selectRow('Font', 'Interface font', 'Inter', 7)}
+    ${require('./settings-page.js').selectRow('Font size', 'Size', '14', 8)}
+  </div></div></div></body>`;
+  const { doc, win } = await setup(html);
+  // 旧版（v1）学到的只有透明的内层 class：应被丢弃
+  win.localStorage.setItem('agy-i18n:native-popover', JSON.stringify({ listClass: 'transparent-list', optionClass: 'o', v: 1 }));
+  doc.querySelector('[data-agy-i18n="language-row"] [role="combobox"]').click();
+  const pop = doc.querySelector('[data-agy-i18n="language-popover"]');
+  assert.ok(!pop.classList.contains('transparent-list'));
+  assert.strictEqual(win.getComputedStyle(pop).backgroundColor, 'rgb(20, 21, 22)');
 });

@@ -114,7 +114,9 @@ app.whenReady().then(async () => {
     await q(win, `document.querySelector('[data-agy-i18n="language-row"] [role=combobox]').click()`);
     await wait(50);
     const opts = await q(win, `Array.from(document.querySelectorAll('[data-agy-i18n="language-popover"] [role=option]')).map(o => o.dataset.code)`);
-    check("下拉列表列出 跟随系统 / English / 简体中文 / 繁體中文", JSON.stringify(opts.slice(0, 3)) === JSON.stringify(["system", "en", "zh-CN"]) && (opts.length === 3 || opts[3] === "zh-TW"), opts);
+    const popBg = await q(win, `getComputedStyle(document.querySelector('[data-agy-i18n="language-popover"]')).backgroundColor`);
+    check("下拉弹层背景不透明", popBg && popBg !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(popBg), popBg);
+    check("下拉列表列出 跟随系统 / English / 简体中文 / 繁體中文", opts[0] === "system" && opts[1] === "en" && opts.includes("zh-CN") && opts.includes("zh-TW"), opts);
     await q(win, `document.querySelector('[data-agy-i18n="language-popover"] [data-code="en"]').click()`);
     await wait(500);
     const r2 = await q(win, `({ nav: document.querySelector('nav button').textContent, h3: document.querySelector('#appearance h3').textContent, lang: document.documentElement.getAttribute('lang'), rowLabel: document.querySelector('[data-agy-i18n="language-row"] span') && document.querySelector('[data-agy-i18n="language-row"] span').textContent, dyn: document.getElementById('dyn').textContent })`);
