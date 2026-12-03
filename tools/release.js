@@ -95,7 +95,7 @@ function collect(rel, out, prefix, skip) {
 
 const COMMON = ['cli.js', 'package.json', 'README.md', 'LICENSE', 'src', path.join('dist', 'payload'), 'locales'];
 const TARGETS = {
-  windows: { files: ['安装.cmd', '卸载.cmd', ...COMMON, 'scripts'], skip: (p) => p.startsWith('scripts/macos') },
+  windows: { files: ['安装.cmd', '卸载.cmd', '提取未翻译文案.cmd', ...COMMON, 'scripts'], skip: (p) => p.startsWith('scripts/macos') },
   macos: { files: ['安装.command', '卸载.command', ...COMMON, 'scripts'], skip: (p) => /^scripts\/[^/]+\.ps1$/.test(p) },
 };
 

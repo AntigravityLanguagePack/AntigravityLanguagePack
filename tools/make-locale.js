@@ -36,7 +36,7 @@ const META = {
     fontFallback: ['Yu Gothic UI', 'Meiryo UI', 'Hiragino Sans', 'Noto Sans CJK JP'],
     pickerTitle: '表示言語', pickerDescription: 'Antigravity の表示言語を選択します。すぐに反映されます。', systemOption: 'システムの言語',
     punctuation: { ':': '：', '…': '…', '...': '…' },
-    units: { s: '秒', m: '分', h: '時間', d: '日', w: '週間', mo: 'か月', y: '年', less: '{v}未満', join: ' ', space: false },
+    units: { s: '秒', m: '分', h: '時間', d: '日', w: '週間', mo: 'か月', y: '年', less: '{v}未満', join: '', space: false },
   },
   ko: {
     code: 'ko', name: '한국어', htmlLang: 'ko',

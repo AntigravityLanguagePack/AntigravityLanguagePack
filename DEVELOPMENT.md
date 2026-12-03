@@ -11,11 +11,11 @@
 
 | 测试 | 结果 |
 |---|---|
-| `npm test`（单元测试） | 50/50 |
-| `test/e2e/run.js`（真实 Electron 44.11.6 / 36.9.5） | 26/26 |
+| `npm test`（单元测试，含 9 种语言词典校验） | 65/65 |
+| `test/e2e/run.js`（真实 Electron 44.11.6 / 36.9.5） | 27/27 |
 | `test/e2e/run.js`（Electron 28.3.3，旧版 setPreloads 路径） | 23/23（WebContentsView 场景跳过） |
 | `test/e2e/ps-test.sh`（PowerShell 7 安装/更新/自动修复/卸载流程） | 14/14 |
-| `test/e2e/mac-test.sh`（macOS 安装/更新/卸载流程，模拟 .app） | 13/13 |
+| `test/e2e/mac-test.sh`（macOS 安装/更新/自动修复/卸载流程，模拟 .app） | 17/17 |
 
 ## 在真机上需要验证的事（按优先级）
 

@@ -2,7 +2,7 @@
 /**
  * 把翻译工作目录中的结果合并进 locales/<code>.json。
  *   node tools/merge-l10n.js <工作目录>
- * 工作目录结构：<code>-1/out.json、<code>-2/out.json、<code>-1/templates.json、supp-*/<code>.json
+ * 工作目录结构：<code>-1/out.json、<code>-2/out.json、<code>-1/templates.json、supp-X/<code>.json（X 为 a/b/c）
  * 已有的 locales（zh-CN / zh-TW）只合并补充词条。
  */
 const fs = require('fs');

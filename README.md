@@ -101,6 +101,9 @@ app.asar（只追加，不移动任何原始字节）
 
 ## 帮忙补全词典
 
+Antigravity 更新后若出现新的英文文案，Windows 上双击 `提取未翻译文案.cmd`（或运行 `node src/extract-strings.js`）。它只读地扫描本机 Antigravity 的界面缓存（`%APPDATA%\Antigravity\Cache\Cache_Data`）和 `app.asar`，把词典里还没有的文案写到桌面 `agy-missing-strings.json`。把这个文件提交到 Issue，即可补进全部语言。提取前先打开 Antigravity，把想翻译的页面（设置、智能体面板等）都点开一遍。
+
+另一种方式：
 Antigravity 更新频繁，新文案会显示为英文。开启收集：编辑 Antigravity 用户数据目录下的 `agy-i18n.json`，加上 `"collectMissing": true`，重启后使用一段时间，未翻译的**界面短文本**（只收集按钮、菜单、标签、标题等控件内的文字，不收集聊天内容）会写入同目录的 `agy-i18n-missing.json`，仅保存在本机。
 
 ## 开发
