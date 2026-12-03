@@ -217,3 +217,44 @@ test('兜底钩子：衔接脚本启动失败时安装器参数完全不变', ()
   cp.spawn('C:\\x\\pending\\setup.exe', ['--updated', '--force-run']);
   assert.deepStrictEqual(calls[0], ['--updated', '--force-run']);
 });
+
+test('兜底钩子：真实 child_process 的所有调用形式照常工作（回调、promisify、省略参数）', async () => {
+  const { hookInstallerSpawn } = require('../src/main/updater.js');
+  const util = require('util');
+  // 用真实模块的副本：不污染本进程的 child_process
+  const real = require('child_process');
+  const cp = { spawn: real.spawn, execFile: real.execFile };
+  hookInstallerSpawn({ bridgeStarted: false, spawnBridge: () => false }, () => {}, cp);
+  const node = process.execPath;
+  const script = ['-e', 'process.stdout.write("out");process.stderr.write("err")'];
+
+  // execFile(file, args, options, callback)：回调在第 4 个参数
+  const r1 = await new Promise((resolve, reject) => {
+    cp.execFile(node, script, { encoding: 'utf8' }, (err, stdout, stderr) => (err ? reject(err) : resolve({ stdout, stderr })));
+  });
+  assert.deepStrictEqual(r1, { stdout: 'out', stderr: 'err' });
+
+  // execFile(file, args, callback)
+  const r2 = await new Promise((resolve) => cp.execFile(node, script, (err, stdout) => resolve(stdout)));
+  assert.strictEqual(String(r2), 'out');
+
+  // execFile(file, callback)：没有 args
+  const r3 = await new Promise((resolve) => cp.execFile(node, (err) => resolve(err)).stdin.end());
+  assert.ok(r3 === null || r3 instanceof Error);
+
+  // util.promisify(execFile) 仍然得到 { stdout, stderr }，失败时 reject 并带输出
+  const pExec = util.promisify(cp.execFile);
+  const r4 = pExec(node, script);
+  assert.ok(r4.child && typeof r4.child.pid === 'number', 'promise.child 保留');
+  assert.deepStrictEqual(await r4, { stdout: 'out', stderr: 'err' });
+  await assert.rejects(pExec(node, ['-e', 'process.stdout.write("x");process.exit(3)']), (e) => e.code === 3 && e.stdout === 'x');
+
+  // spawn(file, options)：省略 args
+  const child = cp.spawn(node, { stdio: 'ignore' });
+  const code = await new Promise((resolve) => {
+    child.on('exit', resolve);
+    child.on('error', () => resolve('error'));
+    setTimeout(() => child.kill(), 2000);
+  });
+  assert.notStrictEqual(code, 'error');
+});

@@ -13,6 +13,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const Module = require('module');
 const childProcess = require('child_process');
+const util = require('util');
 
 function rawFs() {
   try {
@@ -110,24 +111,51 @@ function hookInstallerSpawn(ctx, log, cp) {
   for (const name of ['spawn', 'execFile']) {
     const orig = cp[name];
     if (typeof orig !== 'function') continue;
-    cp[name] = function hooked(file, args, options) {
+    // 必须原样转发全部参数：execFile(file, args, options, callback) 的回调在第 4 个参数，
+    // 丢掉它会让 Antigravity 主进程里所有等待 execFile 结果的代码永远挂起（语言服务器连不上、更新装不了）。
+    const hooked = function hooked(...callArgs) {
       try {
-        if (isNsisUpdateLaunch(file, args)) {
+        const [file, args] = callArgs;
+        if (Array.isArray(args) && isNsisUpdateLaunch(file, args)) {
           const list = args.map(String);
           const silent = list.includes('/S');
           const relaunch = list.includes('--force-run') || !silent;
           const wasStarted = ctx.bridgeStarted;
           if (ctx.spawnBridge({ relaunch })) {
             if (!wasStarted) log(`updater hook: installer spawn (${name}) intercepted`);
-            args = list.filter((a) => a !== '--force-run');
-            if (!args.includes('/S')) args.push('/S');
+            const next = list.filter((a) => a !== '--force-run');
+            if (!next.includes('/S')) next.push('/S');
+            callArgs[1] = next;
           }
         }
       } catch (e) {
         log('installer spawn hook failed', e);
       }
-      return orig.call(this, file, args, options);
+      return orig.apply(this, callArgs);
     };
+    // execFile 有自定义的 util.promisify 实现（resolve 为 { stdout, stderr }，并带 .child），保持相同行为
+    if (typeof orig[util.promisify.custom] === 'function') {
+      Object.defineProperty(hooked, util.promisify.custom, {
+        configurable: true,
+        value: function promisified(...callArgs) {
+          let child;
+          const promise = new Promise((resolve, reject) => {
+            child = hooked.apply(this, callArgs.concat((err, stdout, stderr) => {
+              if (err) {
+                err.stdout = stdout;
+                err.stderr = stderr;
+                reject(err);
+              } else {
+                resolve({ stdout, stderr });
+              }
+            }));
+          });
+          promise.child = child;
+          return promise;
+        },
+      });
+    }
+    cp[name] = hooked;
   }
 }
 
