@@ -8,6 +8,8 @@ Native Umschaltung der Oberflächensprache für die Google-Antigravity-Desktop-A
 
 Inoffizielles Community-Projekt. Nicht mit Google verbunden.
 
+<p align="center"><img src="../../assets/screenshots/de.png" width="800" alt="Antigravity auf Deutsch"></p>
+
 ## Sprachen
 
 Englisch, vereinfachtes Chinesisch, traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch (Brasilien), Russisch oder Systemsprache verwenden.

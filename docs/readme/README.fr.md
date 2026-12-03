@@ -8,6 +8,8 @@ Changement natif de la langue de l'interface pour l'application de bureau Google
 
 Projet communautaire non officiel. Sans lien avec Google.
 
+<p align="center"><img src="../../assets/screenshots/fr.png" width="800" alt="Antigravity en français"></p>
+
 ## Langues
 
 Anglais, chinois simplifié, chinois traditionnel, japonais, coréen, espagnol, français, allemand, portugais (Brésil), russe, ou langue du système.

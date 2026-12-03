@@ -8,6 +8,8 @@ Troca nativa do idioma da interface do app para desktop Google Antigravity no Wi
 
 Projeto comunitário não oficial. Sem vínculo com o Google.
 
+<p align="center"><img src="../../assets/screenshots/pt-BR.png" width="800" alt="Antigravity em português (Brasil)"></p>
+
 ## Idiomas
 
 Inglês, chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português (Brasil), russo, ou seguir o idioma do sistema.
