@@ -18,22 +18,13 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 
 [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases) から最新のパッケージをダウンロードします。
 
+インストーラーは最初に言語を選択します。上下の矢印キーで選び、Enter で確定します。選んだ言語はインストーラーの表示と Antigravity の表示言語に使われます。
+
 ### Windows
 
 1. `agy-i18n-<version>-windows.zip` を展開します。スマート アプリ コントロールが有効な場合は、展開する前に zip を右クリックして [プロパティ] を開き、**許可する** にチェックを入れます。
 2. タスクトレイのアイコンも含め、Antigravity を完全に終了します。
 3. `install.cmd` を実行します。
-
-Node.js や管理者権限は不要です。
-
-`scripts\install.ps1` のオプション:
-
-| オプション | 説明 |
-|---|---|
-| `-Locale <code>` | 初期言語: `zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`、`en`、`system`。既定値は `zh-CN`。 |
-| `-AppDir <path>` | Antigravity のインストール フォルダー (既定の場所以外の場合)。 |
-| `-NoAutoHeal` | 自動修復タスクを登録しません。 |
-| `-NonInteractive` | 確認のプロンプトを表示しません。 |
 
 ### macOS
 
@@ -42,12 +33,10 @@ Node.js や管理者権限は不要です。
 3. `install.command` を実行します。macOS にブロックされた場合は、右クリックして [開く] を選ぶか、`bash install.command` を実行します。
 4. ターミナルによるアプリの変更が阻止されたと macOS に表示された場合は、**システム設定 > プライバシーとセキュリティ > アプリ管理** でターミナルを許可し、もう一度実行します。
 
-アプリの再署名は行いません。Google の署名はそのまま残り、アンインストール後は完全に有効な状態に戻ります。
-
 ## アンインストール
 
-- Windows: `%LOCALAPPDATA%\agy-i18n\uninstall.cmd` を実行します。
-- macOS: `~/Library/Application Support/agy-i18n/uninstall.command` を実行します。
+- Windows: Win+R を押し、`%LOCALAPPDATA%\agy-i18n\uninstall.cmd` を貼り付けて Enter を押します。
+- macOS: ターミナルで `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` を実行するか、Finder で Shift+Command+G を押して `~/Library/Application Support/agy-i18n` に移動し、`uninstall.command` をダブルクリックします。
 
 元の `app.asar` はバイト単位で再構築され、SHA-256 で検証されます。
 
@@ -83,7 +72,7 @@ Antigravity の新しいバージョンではテキストが追加されます�
 
 1. Antigravity を開き、英語のテキストが表示されるページを開きます。
 2. `extract-strings.cmd` または `node src/extract-strings.js` を実行します。
-3. デスクトップに生成された `agy-missing-strings.json` を issue に添付します。
+3. デスクトップに生成された `agy-missing-strings.json` を [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new) に添付します。
 
 このツールはローカルの UI キャッシュと `app.asar` を読み取るだけで、何も変更しません。
 
@@ -103,7 +92,6 @@ npm run release                                       # build release zips
 ## 制限事項
 
 - デスクトップアプリのみ対応しています。Antigravity IDE (VS Code のフォーク) にはまだ対応していません。
-- macOS 版は実機の Mac でテストされていません。
 - Antigravity の新しいバージョンで追加されたテキストは、辞書が更新されるまで英語のままです。
 
 ## ライセンス

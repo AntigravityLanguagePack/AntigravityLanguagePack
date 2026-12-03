@@ -18,22 +18,13 @@
 
 從 [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases) 下載最新套件。
 
+安裝程式會先請你選擇語言：用上下方向鍵選擇，按 Enter 確認。這個語言用於安裝程式，也會成為 Antigravity 的顯示語言。
+
 ### Windows
 
 1. 解壓縮 `agy-i18n-<version>-windows.zip`。若已開啟智慧型應用程式控制，請先在該 zip 上按右鍵，開啟「內容」，勾選 **解除封鎖** 後再解壓縮。
 2. 完全結束 Antigravity，包括系統匣圖示。
 3. 執行 `install.cmd`。
-
-不需要 Node.js，也不需要系統管理員權限。
-
-`scripts\install.ps1` 的選項：
-
-| 選項 | 說明 |
-|---|---|
-| `-Locale <code>` | 初始語言：`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`、`en`、`system`。預設為 `zh-CN`。 |
-| `-AppDir <path>` | Antigravity 安裝資料夾（不在預設位置時使用）。 |
-| `-NoAutoHeal` | 不註冊自動修復工作。 |
-| `-NonInteractive` | 不顯示任何提示。 |
 
 ### macOS
 
@@ -42,12 +33,10 @@
 3. 執行 `install.command`。若遭 macOS 阻擋，請按右鍵並選擇「打開」，或執行 `bash install.command`。
 4. 若 macOS 回報「終端機」被禁止修改 App，請在 **系統設定 > 隱私權與安全性 > App 管理** 中允許「終端機」，然後重新執行。
 
-不會重新簽署應用程式。Google 的簽章保持原樣，解除安裝後即完全恢復有效。
-
 ## 解除安裝
 
-- Windows：執行 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`。
-- macOS：執行 `~/Library/Application Support/agy-i18n/uninstall.command`。
+- Windows：按 Win+R，貼上 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`，再按 Enter。
+- macOS：在「終端機」執行 `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`；或在 Finder 按 Shift+Command+G，前往 `~/Library/Application Support/agy-i18n`，再按兩下 `uninstall.command`。
 
 原始的 `app.asar` 會逐位元組重建，並以 SHA-256 驗證。
 
@@ -83,7 +72,7 @@ Antigravity 新版本會新增文字。回報方式：
 
 1. 開啟 Antigravity，前往顯示英文文字的頁面。
 2. 執行 `extract-strings.cmd`或 `node src/extract-strings.js`。
-3. 將桌面上產生的 `agy-missing-strings.json` 附加到 issue。
+3. 將桌面上產生的 `agy-missing-strings.json` 附加到 [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new)。
 
 此工具只讀取本機介面快取和 `app.asar`，不會做任何修改。
 
@@ -103,7 +92,6 @@ npm run release                                       # build release zips
 ## 限制
 
 - 僅支援桌面應用程式。尚不支援 Antigravity IDE（VS Code 分支）。
-- macOS 版本尚未在實體 Mac 上測試。
 - Antigravity 新版本新增的文字，在字典更新前會維持英文。
 
 ## 授權

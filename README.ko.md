@@ -18,22 +18,13 @@ Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네�
 
 [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases)에서 최신 패키지를 다운로드하세요.
 
+설치 프로그램은 먼저 언어를 묻습니다. 위/아래 화살표 키로 고르고 Enter를 누르세요. 선택한 언어는 설치 프로그램과 Antigravity의 표시 언어에 사용됩니다.
+
 ### Windows
 
 1. `agy-i18n-<version>-windows.zip`의 압축을 풉니다. 스마트 앱 컨트롤이 켜져 있으면 압축을 풀기 전에 zip 파일을 마우스 오른쪽 버튼으로 클릭하고 속성을 열어 **차단 해제**를 선택합니다.
 2. 트레이 아이콘을 포함해 Antigravity를 완전히 종료합니다.
 3. `install.cmd`를 실행합니다.
-
-Node.js나 관리자 권한은 필요하지 않습니다.
-
-`scripts\install.ps1` 옵션:
-
-| 옵션 | 설명 |
-|---|---|
-| `-Locale <code>` | 초기 언어: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`, `en`, `system`. 기본값 `zh-CN`. |
-| `-AppDir <path>` | 기본 위치가 아닌 경우 Antigravity 설치 폴더. |
-| `-NoAutoHeal` | 자동 복구 작업을 등록하지 않습니다. |
-| `-NonInteractive` | 확인 메시지를 표시하지 않습니다. |
 
 ### macOS
 
@@ -42,12 +33,10 @@ Node.js나 관리자 권한은 필요하지 않습니다.
 3. `install.command`를 실행합니다. macOS가 차단하면 마우스 오른쪽 버튼으로 클릭하고 열기를 선택하거나 `bash install.command`를 실행합니다.
 4. 터미널이 앱을 수정하지 못하도록 차단되었다는 메시지가 나타나면 **시스템 설정 > 개인정보 보호 및 보안 > 앱 관리**에서 터미널을 허용한 뒤 다시 실행합니다.
 
-앱은 다시 서명되지 않습니다. Google의 서명은 그대로 유지되며, 제거하면 다시 완전히 유효해집니다.
-
 ## 제거
 
-- Windows: `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`를 실행합니다.
-- macOS: `~/Library/Application Support/agy-i18n/uninstall.command`를 실행합니다.
+- Windows: Win+R을 누르고 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`를 붙여넣은 뒤 Enter를 누릅니다.
+- macOS: 터미널에서 `bash ~/Library/Application\ Support/agy-i18n/uninstall.command`를 실행하거나, Finder에서 Shift+Command+G를 눌러 `~/Library/Application Support/agy-i18n`으로 이동한 뒤 `uninstall.command`를 더블클릭합니다.
 
 원본 `app.asar`는 바이트 단위로 동일하게 재구성되며 SHA-256으로 검증됩니다.
 
@@ -83,7 +72,7 @@ Antigravity 업데이트는 `app.asar`를 교체하므로 언어 팩이 제거�
 
 1. Antigravity를 열고 영어 텍스트가 표시되는 페이지를 방문합니다.
 2. `extract-strings.cmd` 또는 `node src/extract-strings.js`를 실행합니다.
-3. 바탕 화면에 생성된 `agy-missing-strings.json`을 이슈에 첨부합니다.
+3. 바탕 화면에 생성된 `agy-missing-strings.json`을 [이슈](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new)에 첨부합니다.
 
 이 도구는 로컬 UI 캐시와 `app.asar`만 읽으며 아무것도 변경하지 않습니다.
 
@@ -103,7 +92,6 @@ npm run release                                       # build release zips
 ## 제한 사항
 
 - 데스크톱 앱만 지원합니다. Antigravity IDE(VS Code 포크)는 아직 지원하지 않습니다.
-- macOS 버전은 실제 Mac에서 테스트되지 않았습니다.
 - 새 Antigravity 버전에서 추가된 텍스트는 사전이 업데이트될 때까지 영어로 표시됩니다.
 
 ## 라이선스

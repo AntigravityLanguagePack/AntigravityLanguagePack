@@ -18,22 +18,13 @@ Cada idioma tem mais de 4.200 textos e 127 modelos para texto dinâmico (contage
 
 Baixe o pacote mais recente em [Releases](https://github.com/Lucas0623z/AntigravityLanguagePack/releases).
 
+O instalador pergunta primeiro o idioma: escolha com as setas para cima e para baixo e pressione Enter. Esse idioma é usado no instalador e como idioma de exibição do Antigravity.
+
 ### Windows
 
 1. Descompacte `agy-i18n-<version>-windows.zip`. Se o Controle Inteligente de Aplicativos estiver ativado, clique com o botão direito no zip, abra Propriedades e marque **Desbloquear** antes de descompactar.
 2. Feche o Antigravity por completo, incluindo o ícone na bandeja do sistema.
 3. Execute `install.cmd`.
-
-Não é preciso Node.js nem direitos de administrador.
-
-Opções de `scripts\install.ps1`:
-
-| Opção | Descrição |
-|---|---|
-| `-Locale <code>` | Idioma inicial: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`, `en`, `system`. Padrão: `zh-CN`. |
-| `-AppDir <path>` | Pasta de instalação do Antigravity, se não estiver no local padrão. |
-| `-NoAutoHeal` | Não registra a tarefa de auto-heal. |
-| `-NonInteractive` | Não faz perguntas. |
 
 ### macOS
 
@@ -42,12 +33,10 @@ Opções de `scripts\install.ps1`:
 3. Execute `install.command`. Se o macOS bloquear, clique com o botão direito e escolha Abrir, ou execute `bash install.command`.
 4. Se o macOS informar que o Terminal foi impedido de modificar apps, permita o Terminal em **Ajustes do Sistema > Privacidade e Segurança > Gerenciamento de Apps** e execute de novo.
 
-O app não é assinado novamente. A assinatura do Google fica como está e volta a ser totalmente válida após a desinstalação.
-
 ## Desinstalação
 
-- Windows: execute `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`.
-- macOS: execute `~/Library/Application Support/agy-i18n/uninstall.command`.
+- Windows: pressione Win+R, cole `%LOCALAPPDATA%\agy-i18n\uninstall.cmd` e pressione Enter.
+- macOS: execute `bash ~/Library/Application\ Support/agy-i18n/uninstall.command` no Terminal ou, no Finder, pressione Shift+Command+G, vá para `~/Library/Application Support/agy-i18n` e clique duas vezes em `uninstall.command`.
 
 O `app.asar` original é reconstruído byte a byte e verificado com SHA-256.
 
@@ -83,7 +72,7 @@ Novas versões do Antigravity adicionam textos novos. Para informá-los:
 
 1. Abra o Antigravity e visite as páginas que mostram texto em inglês.
 2. Execute `extract-strings.cmd` ou `node src/extract-strings.js`.
-3. Anexe a uma issue o arquivo `agy-missing-strings.json` gerado na sua área de trabalho.
+3. Anexe a [uma issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new) o arquivo `agy-missing-strings.json` gerado na sua área de trabalho.
 
 A ferramenta só lê o cache local da interface e o `app.asar` e não altera nada.
 
@@ -103,7 +92,6 @@ Aumentar `version` em `package.json` e fazer push para `main` publica uma releas
 ## Limitações
 
 - Apenas o app para desktop. O Antigravity IDE (fork do VS Code) ainda não é compatível.
-- A versão para macOS ainda não foi testada em um Mac real.
 - Textos adicionados em novas versões do Antigravity ficam em inglês até o dicionário ser atualizado.
 
 ## Licença
