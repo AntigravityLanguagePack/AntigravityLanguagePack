@@ -2,8 +2,8 @@
 
 为 **Google Antigravity 桌面端（Windows / macOS）** 提供界面语言切换：在 **设置 → 外观 → 显示语言** 里，用 Antigravity 自己的下拉框选择语言，**立即生效、无需重启**。
 
-- 支持语言：English / 简体中文 / 繁體中文 / 跟随系统
-- 词典：4,100+ 条精确词条 + 120+ 条动态文案模板（数量、时长、限额、步骤……）
+- 支持 10 种语言：English / 简体中文 / 繁體中文 / 日本語 / 한국어 / Español / Français / Deutsch / Português (Brasil) / Русский，以及"跟随系统"
+- 词典：每种语言 4,300+ 条词条 + 120+ 条动态文案模板（数量、时长、限额、步骤……）；英文大小写变化（如 "Prevent Sleep" / "Prevent sleep"）也能匹配
 - 覆盖：主界面、设置页、原生菜单栏、托盘菜单、右键菜单、系统对话框
 - 社区非官方项目，与 Google 无关
 
@@ -21,7 +21,7 @@
 
 | 参数 | 说明 |
 |---|---|
-| `-Locale zh-CN` / `zh-TW` / `en` / `system` | 首次安装时的默认语言（之后在设置里随时改），默认 `zh-CN` |
+| `-Locale zh-CN` / `zh-TW` / `ja` / `ko` / `es` / `fr` / `de` / `pt-BR` / `ru` / `en` / `system` | 首次安装时的默认语言（之后在设置里随时改），默认 `zh-CN` |
 | `-AppDir "D:\Apps\Antigravity"` | Antigravity 不在默认位置时指定安装目录 |
 | `-NoAutoHeal` | 不开启"自动修复"（见下） |
 | `-NonInteractive` | 不询问（Antigravity 在运行时直接退出，返回码 3） |
@@ -34,9 +34,11 @@
 4. 若提示"终端被阻止修改 App"：打开 **系统设置 → 隐私与安全性 → App 管理**，允许"终端"，再运行一次
 5. 打开 Antigravity → 设置 → 外观 → **显示语言**
 
-macOS 版**不重新签名**（Google 的签名保持原样）、不注册 LaunchAgent、不常驻后台。卸载时逐字节还原，应用签名随之完全恢复有效。数据目录：`~/Library/Application Support/agy-i18n`。
+macOS 版**不重新签名**（Google 的签名保持原样）、不常驻后台。卸载时逐字节还原，应用签名随之完全恢复有效。数据目录：`~/Library/Application Support/agy-i18n`。
 
-## 自动修复（Windows，默认开启）
+安装结束时会询问是否关闭窗口（Windows 与 macOS 相同）；出错时窗口保持打开，方便查看提示。
+
+## 自动修复（默认开启）
 
 Antigravity 更新会整体替换程序文件，语言包随之消失。除了在应用内更新时自动衔接外，安装时还会注册一个任务计划 `\agy-i18n\AutoHeal`：
 
@@ -44,6 +46,8 @@ Antigravity 更新会整体替换程序文件，语言包随之消失。除了�
 - 发现语言包丢失（应用内更新、官网安装包覆盖安装都算）：Antigravity 未运行就直接装回；正在运行则发一条系统通知，等你关闭 Antigravity 后再装，**绝不结束进程**
 - 日志：`%LOCALAPPDATA%\agy-i18n\logs\heal.log`
 - 不需要时：安装时加 `-NoAutoHeal`；卸载时会一并删除该任务
+
+macOS 上对应的是 LaunchAgent `com.agy-i18n.autoheal`：`app.asar` 被替换时立即运行，另每 5 分钟兜底检查一次，同样不常驻、不结束进程。不需要时安装加 `--no-auto-heal`。若 macOS 阻止后台脚本修改应用，会弹出通知提示手动运行安装。
 
 ## 卸载
 

@@ -91,3 +91,58 @@ log_to() { # $1=文件名 其余=内容
 notify() { # 不打扰的系统通知
   command -v osascript >/dev/null 2>&1 && osascript -e "display notification \"$2\" with title \"$1\"" >/dev/null 2>&1 || true
 }
+
+# 快速判断 app.asar 是否带有语言包（只读文件头）
+asar_patched() { LC_ALL=C head -c 8000000 "$1" 2>/dev/null | grep -a -q '"agy-i18n":{"files"'; }
+
+AGY_AGENT_LABEL="com.agy-i18n.autoheal"
+AGY_AGENT_PLIST="$HOME/Library/LaunchAgents/$AGY_AGENT_LABEL.plist"
+
+# 注册"自动修复"LaunchAgent：app.asar 被替换时立即运行，另每 5 分钟兜底检查一次；运行完即退出
+register_auto_heal() { # $1=app
+  command -v launchctl >/dev/null 2>&1 || return 1
+  mkdir -p "$HOME/Library/LaunchAgents" "$AGY_DATA_DIR/logs"
+  cat > "$AGY_AGENT_PLIST" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$AGY_AGENT_LABEL</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>$AGY_DATA_DIR/scripts/macos/auto-heal.sh</string></array>
+  <key>WatchPaths</key><array><string>$1/Contents/Resources/app.asar</string></array>
+  <key>StartInterval</key><integer>300</integer>
+  <key>RunAtLoad</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>LowPriorityIO</key><true/>
+  <key>StandardOutPath</key><string>/dev/null</string>
+  <key>StandardErrorPath</key><string>$AGY_DATA_DIR/logs/heal.err.log</string>
+</dict>
+</plist>
+PLIST
+  launchctl bootout "gui/$(id -u)/$AGY_AGENT_LABEL" >/dev/null 2>&1 || true
+  launchctl bootstrap "gui/$(id -u)" "$AGY_AGENT_PLIST" >/dev/null 2>&1 || launchctl load -w "$AGY_AGENT_PLIST" >/dev/null 2>&1
+}
+
+unregister_auto_heal() {
+  if command -v launchctl >/dev/null 2>&1; then
+    launchctl bootout "gui/$(id -u)/$AGY_AGENT_LABEL" >/dev/null 2>&1 || launchctl unload "$AGY_AGENT_PLIST" >/dev/null 2>&1 || true
+  fi
+  rm -f "$AGY_AGENT_PLIST"
+}
+
+# 结束时询问是否关闭终端窗口（.command 双击打开的窗口）；出错时总是停下来
+close_prompt() { # $1=failed(0/1)
+  printf '\n'
+  if [ "${1:-0}" = "1" ]; then printf '按回车键关闭此窗口'; read -r _; fi
+  if [ "${1:-0}" != "1" ]; then
+    printf '是否关闭此窗口？[Y/n] '; read -r a
+    if [ "$a" = "n" ] || [ "$a" = "N" ]; then return 0; fi
+  fi
+  # 进程结束后再关闭本窗口（避免"是否终止进程"的确认框）
+  if command -v osascript >/dev/null 2>&1 && [ -t 0 ]; then
+    local t; t="$(tty)"
+    (sleep 0.5; osascript -e "tell application \"Terminal\" to close (every window whose tty of selected tab is \"$t\")" >/dev/null 2>&1) &
+    disown 2>/dev/null || true
+  fi
+}

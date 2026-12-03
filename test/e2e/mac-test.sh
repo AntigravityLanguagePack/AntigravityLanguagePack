@@ -56,6 +56,28 @@ echo "$S" | grep -q '"patched":true' && echo "$S" | grep -q '"appVersion":"2.36.
 grep -q 'repatch: ok=true status=patched' "$AGY_DATA_DIR/logs/update.log" && ok "update.log 记录了衔接过程" || { bad "update.log"; cat "$AGY_DATA_DIR/logs/update.log"; }
 [ ! -f "$W/launched.txt" ] && ok "macOS 上衔接脚本不自行启动应用（由 ShipIt 负责）" || bad "不应自行启动"
 
+# 自动修复（LaunchAgent 触发的 auto-heal.sh）
+HEAL="$AGY_DATA_DIR/scripts/macos/auto-heal.sh"
+before=$(sha "$APP/Contents/Resources/app.asar")
+bash "$HEAL" > "$W/h0.txt" 2>&1
+[ "$(sha "$APP/Contents/Resources/app.asar")" = "$before" ] && ! grep -q missing "$AGY_DATA_DIR/logs/heal.log" 2>/dev/null && ok "自动修复：补丁还在时直接退出" || { bad "自动修复快速路径"; cat "$W/h0.txt"; }
+make_asar 2.37.0
+bash "$HEAL" > "$W/h1.txt" 2>&1
+S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
+echo "$S" | grep -q '"patched":true' && echo "$S" | grep -q '"appVersion":"2.37.0"' && ok "自动修复：覆盖安装新版后自动装回语言包" || { bad "自动修复（未运行）"; cat "$W/h1.txt" "$AGY_DATA_DIR/logs/heal.log"; }
+make_asar 2.38.0
+cp "$(command -v node)" "$APP/Contents/MacOS/helper"; "$APP/Contents/MacOS/helper" -e "setTimeout(()=>{},30000)" & SP=$!; sleep 1
+AGY_HEAL_MAX_WAIT_MIN=1 AGY_HEAL_POLL=1 bash "$HEAL" > "$W/h2.txt" 2>&1 & HP=$!
+sleep 5
+alive=0; kill -0 $SP 2>/dev/null && alive=1
+node "$ROOT/cli.js" status --app-dir "$APP" --json | grep -q '"patched":false' && waited=1 || waited=0
+kill $SP 2>/dev/null; wait $SP 2>/dev/null; rm -f "$APP/Contents/MacOS/helper"
+wait $HP
+S=$(node "$ROOT/cli.js" status --app-dir "$APP" --json)
+[ $alive -eq 1 ] && [ $waited -eq 1 ] && echo "$S" | grep -q '"patched":true' && echo "$S" | grep -q '"appVersion":"2.38.0"' && ok "自动修复：运行中等待退出后再装，且不结束进程" || { bad "自动修复（运行中）alive=$alive waited=$waited"; cat "$W/h2.txt" "$AGY_DATA_DIR/logs/heal.log"; }
+[ ! -d "$AGY_DATA_DIR/.heal.lock" ] && ok "自动修复：结束后释放锁" || bad "锁未释放"
+NEWORIG=$(node -e "const p=require('$ROOT/src/patcher/patch.js');const a=require('$ROOT/src/patcher/asar.js');const f='$APP/Contents/Resources/app.asar';console.log(p.getMarker(f,a.readHeader(f)).originalSha256)")
+
 bash "$AGY_DATA_DIR/scripts/macos/uninstall.sh" --app "$APP" --non-interactive > "$W/u1.txt" 2>&1; c=$?
 [ $c -eq 0 ] && [ "$(sha "$APP/Contents/Resources/app.asar")" = "$NEWORIG" ] && ok "uninstall.sh 逐字节还原原版（签名随之恢复有效）" || { bad "卸载 (exit $c)"; cat "$W/u1.txt"; }
 [ ! -d "$AGY_DATA_DIR" ] && ok "已删除数据目录" || bad "数据目录仍在"

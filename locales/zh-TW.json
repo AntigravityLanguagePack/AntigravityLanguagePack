@@ -2739,7 +2739,7 @@
   "Pinned Actions": "已釘選的操作",
   "Pinned Conversations": "已釘選的對話",
   "Plain view": "純文字檢視",
-  "Plan": "規劃",
+  "Plan": "方案",
   "Plan carefully before executing a task.": "執行任務前仔細規劃。",
   "Plan Review Policy": "規劃審查政策",
   "Plan upgrade required": "需要升級方案",
@@ -3202,6 +3202,7 @@
   "Search projects...": "搜尋專案…",
   "Search Recent Workspaces": "搜尋最近的工作區",
   "Search results": "搜尋結果",
+  "Search settings": "搜尋設定",
   "Search shortcuts": "搜尋快速鍵",
   "Search shortcuts...": "搜尋快速鍵…",
   "Search sites": "搜尋網站",
@@ -3557,7 +3558,6 @@
   "Suggestions": "建議",
   "Suggestions in Editor": "編輯器中的建議",
   "Sunday": "星期日",
-  "Swarm": "蜂群",
   "Swarm views": "蜂群檢視",
   "Swarms started in this conversation appear here automatically, with their board, members and @mention graph.": "在此對話中啟動的蜂群會自動顯示在這裡，包括其看板、成員和 @提及關係圖。",
   "Swarms started in this conversation appear here automatically, with their board, members and @mention graph. Start one with": "在此對話中啟動的蜂群會自動顯示在這裡，包括其看板、成員和 @提及關係圖。若要啟動蜂群，請使用",
@@ -3622,6 +3622,7 @@
   "Terminal sandbox is not supported in this environment": "此環境不支援終端機沙箱",
   "Terminal Setup Script": "終端機設定指令碼",
   "Terminal: Add to Chat": "終端機：新增到聊天",
+  "Terminal: Select All": "終端機：全選",
   "Terminals": "終端機",
   "Terminate task": "終止任務",
   "Terminating": "正在終止",
@@ -3868,6 +3869,7 @@
   "Unknown Worktree": "未知工作樹",
   "Unknown:": "未知：",
   "Unknown: There was a network issue connecting to the server, please try again.": "未知：連線伺服器時出現網路問題，請重試。",
+  "Unlock the power of agent swarms.": "釋放多代理 Swarm 的力量。",
   "Unmount workspace": "取消掛接工作區",
   "Unnamed MCP server": "未命名的 MCP 伺服器",
   "Unnamed MCP Server": "未命名的 MCP 伺服器",
@@ -4194,6 +4196,7 @@
   "Your current account is not eligible for Gemini Code Assist for individuals because it is not currently available in your location.": "您目前的帳戶不符合使用 Gemini Code Assist 個人版的條件，因為您所在的地區目前不提供該服務。",
   "Your current account is not eligible for Gemini Code Assist for individuals, because it is not currently available in your location": "您目前的帳戶不符合使用 Gemini Code Assist 個人版的條件，因為您所在的地區目前不提供該服務",
   "Your current account is not eligible for Gemini Code Assist for individuals, because it is not currently available in your location.": "您目前的帳戶不符合使用 Gemini Code Assist 個人版的條件，因為您所在的地區目前不提供該服務。",
+  "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "您的 Google AI Pro 試用版頻率限制較低，可用模型也少於付費版 Pro。升級至付費的 Google AI Pro 或 Ultra 方案即可取得完整存取權。",
   "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.": "您傳送至此網站的資訊（例如密碼或信用卡號碼）會保持私密。",
   "Your model does not support this media. Please select a different model to send this message, or remove the media.": "您的模型不支援此媒體。請選擇其他模型來傳送此訊息，或移除該媒體。",
   "Your Plan": "您的方案",
@@ -4469,7 +4472,7 @@
    "tr": "可用 AI 額度：{x}"
   },
   {
-   "en": "Your Plan: {x}",
+   "en": "Your plan: {x}",
    "tr": "您的套餐：{x}"
   },
   {

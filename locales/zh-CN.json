@@ -2739,7 +2739,7 @@
   "Pinned Actions": "已置顶的操作",
   "Pinned Conversations": "已置顶的对话",
   "Plain view": "纯文本视图",
-  "Plan": "规划",
+  "Plan": "套餐",
   "Plan carefully before executing a task.": "执行任务前仔细规划。",
   "Plan Review Policy": "规划审查策略",
   "Plan upgrade required": "需要升级套餐",
@@ -3202,6 +3202,7 @@
   "Search projects...": "搜索项目…",
   "Search Recent Workspaces": "搜索最近的工作区",
   "Search results": "搜索结果",
+  "Search settings": "搜索设置",
   "Search shortcuts": "搜索快捷键",
   "Search shortcuts...": "搜索快捷键…",
   "Search sites": "搜索网站",
@@ -3557,7 +3558,6 @@
   "Suggestions": "建议",
   "Suggestions in Editor": "编辑器中的建议",
   "Sunday": "星期日",
-  "Swarm": "蜂群",
   "Swarm views": "蜂群视图",
   "Swarms started in this conversation appear here automatically, with their board, members and @mention graph.": "在此对话中启动的蜂群会自动显示在这里，包括其看板、成员和 @提及关系图。",
   "Swarms started in this conversation appear here automatically, with their board, members and @mention graph. Start one with": "在此对话中启动的蜂群会自动显示在这里，包括其看板、成员和 @提及关系图。若要启动蜂群，请使用",
@@ -3622,6 +3622,7 @@
   "Terminal sandbox is not supported in this environment": "此环境不支持终端沙盒",
   "Terminal Setup Script": "终端设置脚本",
   "Terminal: Add to Chat": "终端：添加到聊天",
+  "Terminal: Select All": "终端：全选",
   "Terminals": "终端",
   "Terminate task": "终止任务",
   "Terminating": "正在终止",
@@ -3868,6 +3869,7 @@
   "Unknown Worktree": "未知工作树",
   "Unknown:": "未知：",
   "Unknown: There was a network issue connecting to the server, please try again.": "未知：连接服务器时出现网络问题，请重试。",
+  "Unlock the power of agent swarms.": "释放多智能体 Swarm 的力量。",
   "Unmount workspace": "取消挂载工作区",
   "Unnamed MCP server": "未命名的 MCP 服务器",
   "Unnamed MCP Server": "未命名的 MCP 服务器",
@@ -4194,6 +4196,7 @@
   "Your current account is not eligible for Gemini Code Assist for individuals because it is not currently available in your location.": "您当前的账号不符合使用 Gemini Code Assist 个人版的条件，因为您所在的地区目前不提供该服务。",
   "Your current account is not eligible for Gemini Code Assist for individuals, because it is not currently available in your location": "您当前的账号不符合使用 Gemini Code Assist 个人版的条件，因为您所在的地区目前不提供该服务",
   "Your current account is not eligible for Gemini Code Assist for individuals, because it is not currently available in your location.": "您当前的账号不符合使用 Gemini Code Assist 个人版的条件，因为您所在的地区目前不提供该服务。",
+  "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "您的 Google AI Pro 试用版速率限制较低，可用模型也少于付费版 Pro。升级到付费的 Google AI Pro 或 Ultra 套餐即可获得完整访问权限。",
   "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.": "您向此网站发送的信息（例如密码或信用卡号）不会遭到泄露。",
   "Your model does not support this media. Please select a different model to send this message, or remove the media.": "您的模型不支持此媒体。请选择其他模型来发送此消息，或移除该媒体。",
   "Your Plan": "您的套餐",
@@ -4469,7 +4472,7 @@
    "tr": "可用 AI 额度：{x}"
   },
   {
-   "en": "Your Plan: {x}",
+   "en": "Your plan: {x}",
    "tr": "您的套餐：{x}"
   },
   {

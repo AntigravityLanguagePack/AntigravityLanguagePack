@@ -66,7 +66,8 @@ function compileTemplate(src) {
       i += 1;
     }
   }
-  return { regex: new RegExp(`^${re}$`), names, free: names.some((n) => n[0] === 'x' || n[0] === 'w') };
+  // 静态文字不区分大小写：Antigravity 新版把很多标题从 "Title Case" 改成了 "Sentence case"
+  return { regex: new RegExp(`^${re}$`, 'i'), names, free: names.some((n) => n[0] === 'x' || n[0] === 'w') };
 }
 
 const TRAILING_SUFFIXES = [
@@ -85,11 +86,16 @@ class Matcher {
     this.meta = (locale && locale.meta) || {};
     this.code = this.meta.code || 'en';
     this.exact = new Map();
+    this.folded = new Map(); // 多词短语的小写形式 -> 译文（大小写不同的同一短语）
     const strings = (locale && locale.strings) || {};
     for (const key of Object.keys(strings)) {
       const val = strings[key];
       if (typeof val !== 'string' || val === '' || val === key) continue;
       this.exact.set(key, val);
+      if (/\s/.test(key.trim())) {
+        const f = normalizeSpace(key).toLowerCase();
+        if (!this.folded.has(f)) this.folded.set(f, val);
+      }
       // 词典键本身含多余空白时，也登记一个规范化版本
       const norm = normalizeSpace(key);
       if (norm !== key && !this.exact.has(norm)) this.exact.set(norm, val);
@@ -140,11 +146,17 @@ class Matcher {
       hit = this.exact.get(norm);
       if (hit !== undefined) return hit;
     }
+    // 大小写不同的多词短语："Prevent sleep" 命中 "Prevent Sleep"
+    if (/\s/.test(norm)) {
+      hit = this.folded.get(norm.toLowerCase());
+      if (hit !== undefined) return hit;
+    }
     // 末尾标点变体："Settings:" -> "设置："
     for (const [suf] of TRAILING_SUFFIXES) {
       if (norm.length > suf.length && norm.endsWith(suf)) {
         const base = norm.slice(0, -suf.length).trimEnd();
         hit = this.exact.get(base);
+        if (hit === undefined && /\s/.test(base)) hit = this.folded.get(base.toLowerCase());
         if (hit !== undefined) return hit + (this.punct[suf] != null ? this.punct[suf] : suf);
       }
     }

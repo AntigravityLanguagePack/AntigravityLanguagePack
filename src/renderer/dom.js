@@ -138,9 +138,53 @@ function createDomTranslator(win, opts) {
     return v;
   }
 
+  // 父元素的子节点全是文本节点（React 把 `No {n} items`、`No{' '}automations yet` 拆成多段）
+  function isSplitText(parent) {
+    const kids = parent.childNodes;
+    if (kids.length < 2) return false;
+    for (let i = 0; i < kids.length; i++) if (kids[i].nodeType !== 3) return false;
+    return true;
+  }
+
+  // 拆开的句子整体翻译：译文放进第一段，其余段清空；整体没有命中就保持英文，绝不单独翻译片段
+  function translateJoined(parent) {
+    const texts = Array.from(parent.childNodes);
+    const origs = texts.map((t) => {
+      const r = textRecords.get(t);
+      return r && t.nodeValue === r.tr ? r.orig : t.nodeValue;
+    });
+    const full = origs.join('');
+    const tr = matcher ? matcher.translate(full, { prose: isProse(parent) }) : null;
+    selfMutating++;
+    try {
+      if (tr == null || tr === full) {
+        texts.forEach((t, i) => {
+          const r = textRecords.get(t);
+          if (r) {
+            if (t.nodeValue === r.tr) t.nodeValue = origs[i];
+            textRecords.delete(t);
+          }
+        });
+        if (options.collect && matcher && tr == null) noteMissing(full, parent);
+        return;
+      }
+      texts.forEach((t, i) => {
+        const v = i === 0 ? tr : '';
+        textRecords.set(t, { orig: origs[i], tr: v });
+        if (t.nodeValue !== v) t.nodeValue = v;
+      });
+    } finally {
+      selfMutating--;
+    }
+  }
+
   function translateText(node) {
     const parent = node.parentElement;
     if (!parent || isSkipped(parent)) return;
+    if (isSplitText(parent)) {
+      translateJoined(parent);
+      return;
+    }
     const value = node.nodeValue;
     const rec = textRecords.get(node);
     if (rec && value === rec.tr) return; // 已是译文

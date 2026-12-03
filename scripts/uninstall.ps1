@@ -26,6 +26,7 @@ try {
 
     if (-not (Wait-AppClosed $AppDir -NonInteractive:$NonInteractive)) {
         Write-Warn2 '已取消：Antigravity 仍在运行，没有做任何修改。'
+        Wait-BeforeClose $NonInteractive $true
         exit 3
     }
 
@@ -42,9 +43,11 @@ try {
         Write-Ok "已删除 $($script:AgyDataDir)"
     }
     Write-Info '说明：Antigravity 用户数据目录中的 agy-i18n.json（你的语言选择）是几十字节的配置文件，原版不会读取它，可自行删除。'
+    Wait-BeforeClose $NonInteractive $false
     exit 0
 } catch {
     Write-Err2 "卸载失败：$($_.Exception.Message)"
     Write-Info '兜底办法：从官网重新安装 Antigravity 覆盖，即可恢复原版。'
+    Wait-BeforeClose $NonInteractive $true
     exit 1
 }

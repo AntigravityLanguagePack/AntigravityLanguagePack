@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [string]$AppDir,
-    [ValidatePattern('^(system|en|zh-CN|zh-TW)$')]
+    [ValidatePattern('^(system|en|zh-CN|zh-TW|ja|ko|es|fr|de|pt-BR|ru)$')]
     [string]$Locale = 'zh-CN',
     [switch]$NoAutoHeal,
     [switch]$NonInteractive
@@ -50,6 +50,7 @@ try {
     # 2) 需要 Antigravity 处于关闭状态（不会强制结束它）
     if (-not (Wait-AppClosed $AppDir -NonInteractive:$NonInteractive)) {
         Write-Warn2 '已取消：Antigravity 仍在运行，没有做任何修改。'
+        Wait-BeforeClose $NonInteractive $true
         exit 3
     }
 
@@ -75,14 +76,13 @@ try {
 
     if (-not $NonInteractive) {
         $ans = Read-Host '现在启动 Antigravity 吗？[Y/n]'
-        if ($ans -ne 'n' -and $ans -ne 'N') {
-            $exe = Get-AntigravityExe $AppDir
-            if ($exe) { Start-Process -FilePath $exe }
-        }
+        if ($ans -ne 'n' -and $ans -ne 'N') { Start-AntigravityDetached $AppDir }
     }
+    Wait-BeforeClose $NonInteractive $false
     exit 0
 } catch {
     Write-Err2 "安装失败：$($_.Exception.Message)"
     Write-Info '没有对 Antigravity 做任何不可恢复的修改。'
+    Wait-BeforeClose $NonInteractive $true
     exit 1
 }

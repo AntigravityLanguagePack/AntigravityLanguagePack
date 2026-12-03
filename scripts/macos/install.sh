@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 # 安装 / 更新 Antigravity 原生语言包（macOS）
-#   bash install.sh [--app /Applications/Antigravity.app] [--locale zh-CN|zh-TW|en|system] [--non-interactive]
+#   bash install.sh [--app /Applications/Antigravity.app] [--locale <语言>] [--no-auto-heal] [--non-interactive]
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/../.." && pwd)"
 . "$HERE/common.sh"
 
-APP_ARG=""; LOCALE="zh-CN"; NONINT=0
+APP_ARG=""; LOCALE="zh-CN"; NONINT=0; NOHEAL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --app) APP_ARG="$2"; shift 2 ;;
     --locale) LOCALE="$2"; shift 2 ;;
+    --no-auto-heal) NOHEAL=1; shift ;;
     --non-interactive) NONINT=1; shift ;;
     *) err "未知参数：$1"; exit 2 ;;
   esac
 done
-case "$LOCALE" in system|en|zh-CN|zh-TW) ;; *) err "无效的语言：$LOCALE"; exit 2 ;; esac
+case "$LOCALE" in system|en|zh-CN|zh-TW|ja|ko|es|fr|de|pt-BR|ru) ;; *) err "无效的语言：$LOCALE"; exit 2 ;; esac
 
 info '== Antigravity 原生语言包 安装（macOS）=='
 APP="$(find_app "$APP_ARG")" || exit 1
@@ -48,6 +49,11 @@ log_to install.log "installed v$(json_get "$R" version) locale=$LOCALE app=$APP"
 info ''
 info '打开 Antigravity → 设置 → 外观 → 显示语言，即可随时切换语言（立即生效，无需重启）。'
 info "卸载：双击 $AGY_DATA_DIR/卸载.command，会逐字节还原原版文件。"
+if [ "$NOHEAL" = "1" ]; then
+  unregister_auto_heal; info '已关闭自动修复：Antigravity 更新后若变回英文，需要重新运行安装。'
+elif register_auto_heal "$APP"; then
+  ok '已开启自动修复：Antigravity 更新后会自动恢复语言包（LaunchAgent com.agy-i18n.autoheal）。'
+fi
 
 if [ "$NONINT" != "1" ]; then
   printf '现在打开 Antigravity 吗？[Y/n] '; read -r a

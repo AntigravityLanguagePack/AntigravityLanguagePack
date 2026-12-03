@@ -204,6 +204,23 @@ function Unregister-AgyAutoHeal {
         Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
 }
 
+# 以"双击打开"的方式启动 Antigravity：不继承本窗口，日志不会刷到这里
+function Start-AntigravityDetached([string]$AppDir) {
+    $exe = Get-AntigravityExe $AppDir
+    if (-not $exe) { return }
+    if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') { Start-Process -FilePath 'explorer.exe' -ArgumentList "`"$exe`"" }
+    else { Start-Process -FilePath $exe }
+}
+
+# 结束前询问是否关闭窗口；出错时总是停下来让用户看清提示
+function Wait-BeforeClose([bool]$NonInteractive, [bool]$Failed) {
+    if ($NonInteractive) { return }
+    Write-Host ''
+    if ($Failed) { [void](Read-Host '按回车键关闭此窗口'); return }
+    $a = Read-Host '是否关闭此窗口？[Y/n]'
+    if ($a -eq 'n' -or $a -eq 'N') { [void](Read-Host '按回车键关闭此窗口') }
+}
+
 # 安全读取 JSON 结果中可能不存在的字段（StrictMode 下直接访问会抛异常）
 function Get-Prop($Obj, [string]$Name) {
     if ($null -ne $Obj -and $Obj.PSObject.Properties[$Name]) { return $Obj.$Name }

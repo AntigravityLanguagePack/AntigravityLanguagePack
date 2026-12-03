@@ -38,6 +38,7 @@ case "$(json_get "$R" status)" in
   *) ok '已还原原版 app.asar（SHA-256 校验一致，应用签名恢复完全有效）。' ;;
 esac
 
+unregister_auto_heal
 if [ "$KEEP" != "1" ] && [ -d "$AGY_DATA_DIR" ]; then
   cd / && rm -rf "${AGY_DATA_DIR:?}" && ok "已删除 $AGY_DATA_DIR"
 fi

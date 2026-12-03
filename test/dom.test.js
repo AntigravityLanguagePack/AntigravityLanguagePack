@@ -119,3 +119,30 @@ test('缺失词条收集只收集 UI 控件中的短文本', async () => {
   await tick();
   assert.deepStrictEqual(got, ['Frobnicate widgets']);
 });
+
+test('被拆成多段的句子整体翻译，绝不单独翻译片段（"No" + " automations yet"）', async () => {
+  const jsdom = makeDom('<!doctype html><body><p id="a"></p><p id="b"></p><span id="c"></span></body>');
+  const doc = jsdom.window.document;
+  const a = doc.getElementById('a');
+  a.append(doc.createTextNode('No'), doc.createTextNode(' '), doc.createTextNode('automations yet'));
+  const b = doc.getElementById('b');
+  b.append(doc.createTextNode('No'), doc.createTextNode(' frobnicators yet'));
+  const c = doc.getElementById('c');
+  c.append(doc.createTextNode('3'), doc.createTextNode(' agents running'));
+  const t = createDomTranslator(jsdom.window);
+  t.setMatcher(zh);
+  t.start();
+  await tick();
+  assert.strictEqual(a.textContent, '尚无自动化');
+  assert.strictEqual(b.textContent, 'No frobnicators yet', '整句没有命中时保持英文，"No" 不能变成"否"');
+  assert.strictEqual(c.textContent, '3 个智能体正在运行');
+  // React 更新其中一段（数字变化）
+  c.firstChild.nodeValue = '5';
+  await tick();
+  assert.strictEqual(c.textContent, '5 个智能体正在运行');
+  // 切回英文完整还原
+  t.setMatcher(null);
+  assert.strictEqual(a.textContent, 'No automations yet');
+  assert.strictEqual(c.textContent, '5 agents running');
+  assert.strictEqual(t.originalText(c), '5 agents running');
+});
