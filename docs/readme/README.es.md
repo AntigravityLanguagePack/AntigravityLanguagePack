@@ -8,6 +8,8 @@ Cambio nativo del idioma de la interfaz para la app de escritorio Google Antigra
 
 Proyecto comunitario no oficial. Sin relación con Google.
 
+<p align="center"><img src="../../assets/screenshots/es.png" width="800" alt="Antigravity en español"></p>
+
 ## Idiomas
 
 Inglés, chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués (Brasil), ruso, o seguir el idioma del sistema.

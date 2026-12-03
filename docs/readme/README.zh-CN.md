@@ -8,6 +8,8 @@
 
 非官方社区项目，与 Google 无关。
 
+<p align="center"><img src="../../assets/screenshots/zh-CN.png" width="800" alt="简体中文界面的 Antigravity"></p>
+
 ## 语言
 
 英语、简体中文、繁体中文、日语、韩语、西班牙语、法语、德语、葡萄牙语（巴西）、俄语，或跟随系统语言。

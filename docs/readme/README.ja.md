@@ -8,6 +8,8 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 
 非公式のコミュニティプロジェクトです。Google とは関係ありません。
 
+<p align="center"><img src="../../assets/screenshots/ja.png" width="800" alt="日本語表示の Antigravity"></p>
+
 ## 対応言語
 
 英語、簡体字中国語、繁体字中国語、日本語、韓国語、スペイン語、フランス語、ドイツ語、ポルトガル語 (ブラジル)、ロシア語、またはシステムの言語に従う。

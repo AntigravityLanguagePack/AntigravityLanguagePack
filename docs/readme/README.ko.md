@@ -8,6 +8,8 @@ Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네�
 
 비공식 커뮤니티 프로젝트이며 Google과 관련이 없습니다.
 
+<p align="center"><img src="../../assets/screenshots/ko.png" width="800" alt="한국어로 표시된 Antigravity"></p>
+
 ## 언어
 
 영어, 중국어(간체), 중국어(번체), 일본어, 한국어, 스페인어, 프랑스어, 독일어, 포르투갈어(브라질), 러시아어 또는 시스템 언어 따르기.

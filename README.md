@@ -8,6 +8,8 @@ Native UI language switching for the Google Antigravity desktop app on Windows a
 
 Unofficial community project. Not affiliated with Google.
 
+<p align="center"><img src="assets/screenshots/en.png" width="800" alt="Antigravity in English"></p>
+
 ## Languages
 
 English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese (Brazil), Russian, or follow the system language.
