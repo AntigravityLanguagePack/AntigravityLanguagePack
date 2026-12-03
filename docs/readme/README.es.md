@@ -12,7 +12,7 @@ Proyecto comunitario no oficial. Sin relación con Google.
 
 Inglés, chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués (Brasil), ruso, o seguir el idioma del sistema.
 
-Cada idioma incluye más de 4200 cadenas y 127 plantillas para texto dinámico (cantidades, duraciones, cuotas).
+Cada idioma incluye más de 5400 cadenas y 127 plantillas para texto dinámico (cantidades, duraciones, cuotas).
 
 ## Instalación
 

@@ -12,7 +12,7 @@ Unofficial community project. Not affiliated with Google.
 
 English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese (Brazil), Russian, or follow the system language.
 
-Each language has 4,200+ strings and 127 templates for dynamic text (counts, durations, quotas).
+Each language has 5,400+ strings and 127 templates for dynamic text (counts, durations, quotas).
 
 ## Install
 

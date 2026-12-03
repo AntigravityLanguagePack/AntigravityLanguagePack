@@ -12,7 +12,7 @@ Inoffizielles Community-Projekt. Nicht mit Google verbunden.
 
 Englisch, vereinfachtes Chinesisch, traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch (Brasilien), Russisch oder Systemsprache verwenden.
 
-Jede Sprache umfasst über 4.200 Texte und 127 Vorlagen für dynamische Texte (Anzahlen, Zeitdauern, Kontingente).
+Jede Sprache umfasst über 5.400 Texte und 127 Vorlagen für dynamische Texte (Anzahlen, Zeitdauern, Kontingente).
 
 ## Installation
 

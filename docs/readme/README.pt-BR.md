@@ -12,7 +12,7 @@ Projeto comunitário não oficial. Sem vínculo com o Google.
 
 Inglês, chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português (Brasil), russo, ou seguir o idioma do sistema.
 
-Cada idioma tem mais de 4.200 textos e 127 modelos para texto dinâmico (contagens, durações, cotas).
+Cada idioma tem mais de 5.400 textos e 127 modelos para texto dinâmico (contagens, durações, cotas).
 
 ## Instalação
 

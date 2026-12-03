@@ -1,6 +1,6 @@
 {
   "name": "antigravity-language-pack",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Antigravity 桌面端原生语言包：在 设置 → 外观 中用原生下拉框切换界面语言（English / 简体中文 / 繁體中文），支持 Windows 与 macOS",
   "keywords": [
     "antigravity",

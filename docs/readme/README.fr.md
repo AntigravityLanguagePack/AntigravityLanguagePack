@@ -12,7 +12,7 @@ Projet communautaire non officiel. Sans lien avec Google.
 
 Anglais, chinois simplifié, chinois traditionnel, japonais, coréen, espagnol, français, allemand, portugais (Brésil), russe, ou langue du système.
 
-Chaque langue comprend plus de 4 200 chaînes et 127 modèles pour le texte dynamique (nombres, durées, quotas).
+Chaque langue comprend plus de 5 400 chaînes et 127 modèles pour le texte dynamique (nombres, durées, quotas).
 
 ## Installation
 
