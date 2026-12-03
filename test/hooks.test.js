@@ -161,3 +161,48 @@ test('平台布局：Windows 与 macOS 的 app.asar / Fuse 位置', () => {
   assert.strictEqual(w.asarPath, path.join('/c/antigravity', 'resources', 'app.asar'));
   assert.strictEqual(w.fuseBinary, w.exe);
 });
+
+test('识别 NSIS 更新安装器的启动（含 elevate.exe 方式）', () => {
+  const { isNsisUpdateLaunch } = require('../src/main/updater.js');
+  const inst = 'C:\\Users\\u\\AppData\\Local\\antigravity-updater\\pending\\Antigravity-Setup-2.36.0.exe';
+  assert.ok(isNsisUpdateLaunch(inst, ['--updated', '/S', '--force-run']));
+  assert.ok(isNsisUpdateLaunch('C:\\app\\resources\\elevate.exe', [inst, '--updated']));
+  assert.ok(!isNsisUpdateLaunch(inst, ['/S']), '缺少 --updated 不算');
+  assert.ok(!isNsisUpdateLaunch('powershell.exe', ['-File', 'x.ps1']));
+  assert.ok(!isNsisUpdateLaunch('C:\\app\\Antigravity.exe', ['--updated']));
+});
+
+test('兜底钩子：拦截安装器启动 → 启动衔接脚本，安装器改为静默且不自动启动；只启动一次', () => {
+  const { hookInstallerSpawn } = require('../src/main/updater.js');
+  const calls = [];
+  const cp = {
+    spawn: (file, args, opts) => (calls.push({ file, args, opts }), { pid: 1 }),
+    execFile: (file, args) => (calls.push({ file, args }), { pid: 2 }),
+  };
+  const bridges = [];
+  let started = false;
+  const ctx = {
+    get bridgeStarted() { return started; },
+    spawnBridge(o) { if (started) return true; bridges.push(o); started = true; return true; },
+  };
+  hookInstallerSpawn(ctx, () => {}, cp);
+  const inst = 'C:\\x\\antigravity-updater\\pending\\setup.exe';
+  cp.spawn(inst, ['--updated', '--force-run'], { detached: true });
+  assert.deepStrictEqual(bridges, [{ relaunch: true }]);
+  assert.deepStrictEqual(calls[0].args, ['--updated', '/S'], '去掉 --force-run 并加上 /S');
+  assert.deepStrictEqual(calls[0].opts, { detached: true }, '其它参数原样传递');
+  cp.spawn(inst, ['--updated', '/S']);
+  assert.strictEqual(bridges.length, 1, '不重复启动');
+  // 无关进程不受影响
+  cp.execFile('git', ['status']);
+  assert.deepStrictEqual(calls[2], { file: 'git', args: ['status'] });
+});
+
+test('兜底钩子：衔接脚本启动失败时安装器参数完全不变', () => {
+  const { hookInstallerSpawn } = require('../src/main/updater.js');
+  const calls = [];
+  const cp = { spawn: (file, args) => (calls.push(args), {}) };
+  hookInstallerSpawn({ bridgeStarted: false, spawnBridge: () => false }, () => {}, cp);
+  cp.spawn('C:\\x\\pending\\setup.exe', ['--updated', '--force-run']);
+  assert.deepStrictEqual(calls[0], ['--updated', '--force-run']);
+});

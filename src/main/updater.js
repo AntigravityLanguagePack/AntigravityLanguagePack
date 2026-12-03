@@ -70,6 +70,44 @@ function findBaseUpdater(exp) {
   return null;
 }
 
+/** electron-updater（NSIS）启动的更新安装器：位于 *-updater\\pending\\ 下，带 --updated 参数 */
+function isNsisUpdateLaunch(file, args) {
+  const list = [String(file || '')].concat(Array.isArray(args) ? args.map(String) : []);
+  const hasInstaller = list.some((a) => /[\\/]pending[\\/][^\\/]+\.exe$/i.test(a));
+  return hasInstaller && list.includes('--updated');
+}
+
+/**
+ * 兜底钩子：不管 electron-updater 是否被打包进 main.js，安装器总要通过 child_process 启动。
+ * 识别到后启动衔接脚本，并把安装器改为静默、不自动启动应用（由衔接脚本先补丁再启动）。
+ */
+function hookInstallerSpawn(ctx, log, cp) {
+  if (!cp || cp.__agyI18nSpawnHooked) return;
+  cp.__agyI18nSpawnHooked = true;
+  for (const name of ['spawn', 'execFile']) {
+    const orig = cp[name];
+    if (typeof orig !== 'function') continue;
+    cp[name] = function hooked(file, args, options) {
+      try {
+        if (isNsisUpdateLaunch(file, args)) {
+          const list = args.map(String);
+          const silent = list.includes('/S');
+          const relaunch = list.includes('--force-run') || !silent;
+          const wasStarted = ctx.bridgeStarted;
+          if (ctx.spawnBridge({ relaunch })) {
+            if (!wasStarted) log(`updater hook: installer spawn (${name}) intercepted`);
+            args = list.filter((a) => a !== '--force-run');
+            if (!args.includes('/S')) args.push('/S');
+          }
+        }
+      } catch (e) {
+        log('installer spawn hook failed', e);
+      }
+      return orig.call(this, file, args, options);
+    };
+  }
+}
+
 /**
  * macOS：electron-updater 的 MacUpdater 走 Squirrel.Mac，下载完成后在应用退出时由 ShipIt 替换整个 .app。
  * 记录"已下载更新"，在 will-quit 时启动一次性衔接脚本（bash，完成即退出）。
@@ -127,8 +165,13 @@ function installUpdaterHook(opts) {
   const script = path.join(install.dataDir, 'scripts', 'repatch-after-update.ps1');
   const asarPath = path.join(install.appDir, 'resources', 'app.asar');
 
+  let bridgeStarted = false;
   const ctx = {
+    get bridgeStarted() {
+      return bridgeStarted;
+    },
     spawnBridge({ relaunch }) {
+      if (bridgeStarted) return true;
       try {
         if (!fs.existsSync(script)) {
           log('repatch script missing, skip bridge');
@@ -146,6 +189,7 @@ function installUpdaterHook(opts) {
         const child = spawn('powershell.exe', args, { detached: true, stdio: 'ignore', windowsHide: true });
         if (child && child.on) child.on('error', (e) => log('bridge spawn error', e));
         if (child && child.unref) child.unref();
+        bridgeStarted = true;
         log(`update bridge started (relaunch=${relaunch})`);
         return true;
       } catch (e) {
@@ -155,11 +199,15 @@ function installUpdaterHook(opts) {
     },
   };
 
+  log('updater hooks armed (win32)');
+  // 0) 与打包方式无关的兜底：拦截"启动 NSIS 更新安装器"这一动作
+  hookInstallerSpawn(ctx, log, opts.childProcess || childProcess);
+
   // 1) 已加载过的 electron-updater
   for (const id of Object.keys(require.cache)) {
     if (/[\\/]electron-updater[\\/]out[\\/](main|BaseUpdater)\.js$/.test(id)) {
       const BU = findBaseUpdater(require.cache[id].exports);
-      if (BU) hookBaseUpdater(BU, ctx);
+      if (BU && hookBaseUpdater(BU, ctx)) log('updater hook: BaseUpdater (cached)');
     }
   }
 
@@ -171,7 +219,10 @@ function installUpdaterHook(opts) {
     if (!done && typeof request === 'string' && (request === 'electron-updater' || /electron-updater[\\/]out[\\/]BaseUpdater(\.js)?$/.test(request))) {
       try {
         const BU = findBaseUpdater(exp);
-        if (BU && hookBaseUpdater(BU, ctx)) done = true;
+        if (BU && hookBaseUpdater(BU, ctx)) {
+          done = true;
+          log('updater hook: BaseUpdater (on load)');
+        }
       } catch (e) {
         log('updater hook failed', e);
       }
@@ -181,4 +232,4 @@ function installUpdaterHook(opts) {
   return ctx;
 }
 
-module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater };
+module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch };

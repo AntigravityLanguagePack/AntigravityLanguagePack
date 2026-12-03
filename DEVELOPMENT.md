@@ -11,7 +11,7 @@
 
 | 测试 | 结果 |
 |---|---|
-| `npm test`（单元测试） | 46/46 |
+| `npm test`（单元测试） | 49/49 |
 | `test/e2e/run.js`（真实 Electron 44.11.6 / 36.9.5） | 26/26 |
 | `test/e2e/run.js`（Electron 28.3.3，旧版 setPreloads 路径） | 23/23（WebContentsView 场景跳过） |
 | `test/e2e/ps-test.sh`（PowerShell 7 安装/更新/卸载流程） | 11/11 |
