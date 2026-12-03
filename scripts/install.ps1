@@ -36,7 +36,8 @@ try {
             $p = Join-Path $PackageRoot $f
             if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force }
         }
-        foreach ($f in @('安装.cmd', '卸载.cmd')) {
+        foreach ($old in @('安装.cmd', '卸载.cmd')) { Remove-Item -LiteralPath (Join-Path $DataDir $old) -ErrorAction SilentlyContinue }
+        foreach ($f in @('install.cmd', 'uninstall.cmd', 'extract-strings.cmd')) {
             $p = Join-Path $PackageRoot $f
             if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force }
         }
@@ -61,7 +62,7 @@ try {
     else { Write-Ok "安装完成（v$($r.version)）。" }
     Write-Info ''
     Write-Info '打开 Antigravity → 设置 → 外观 → 显示语言，即可随时切换语言（立即生效，无需重启）。'
-    Write-Info "卸载：运行 $DataDir\卸载.cmd，会逐字节还原原版文件。"
+    Write-Info "卸载：运行 $DataDir\uninstall.cmd，会逐字节还原原版文件。"
     Write-AgyLog $DataDir 'install.log' "installed v$($r.version) locale=$Locale app=$AppDir"
 
     # 自动修复：Antigravity 以任何方式更新后，自动把语言包装回去

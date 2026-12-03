@@ -22,7 +22,7 @@ Descarga el paquete más reciente desde [Releases](https://github.com/Lucas0623z
 
 1. Descomprime `agy-i18n-<version>-windows.zip`. Si Control inteligente de aplicaciones está activado, haz clic derecho en el zip, abre Propiedades y marca **Desbloquear** antes de descomprimir.
 2. Cierra Antigravity por completo, incluido el icono de la bandeja del sistema.
-3. Ejecuta `安装.cmd` (instalar).
+3. Ejecuta `install.cmd`.
 
 No se necesita Node.js ni permisos de administrador.
 
@@ -39,15 +39,15 @@ Opciones de `scripts\install.ps1`:
 
 1. Descomprime `agy-i18n-<version>-macos.zip`.
 2. Cierra Antigravity.
-3. Ejecuta `安装.command` (instalar). Si macOS lo bloquea, haz clic derecho y elige Abrir, o ejecuta `bash 安装.command`.
+3. Ejecuta `install.command`. Si macOS lo bloquea, haz clic derecho y elige Abrir, o ejecuta `bash install.command`.
 4. Si macOS indica que se impidió a Terminal modificar apps, permite Terminal en **Configuración del Sistema > Privacidad y seguridad > Administración de apps** y vuelve a ejecutarlo.
 
 La app no se vuelve a firmar. La firma de Google se deja tal cual y vuelve a ser totalmente válida al desinstalar.
 
 ## Desinstalación
 
-- Windows: ejecuta `%LOCALAPPDATA%\agy-i18n\卸载.cmd` (desinstalar).
-- macOS: ejecuta `~/Library/Application Support/agy-i18n/卸载.command` (desinstalar).
+- Windows: ejecuta `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`.
+- macOS: ejecuta `~/Library/Application Support/agy-i18n/uninstall.command`.
 
 El `app.asar` original se reconstruye byte a byte y se verifica con SHA-256.
 
@@ -82,7 +82,7 @@ Registros: `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Supp
 Las nuevas versiones de Antigravity añaden texto nuevo. Para reportarlo:
 
 1. Abre Antigravity y visita las páginas que muestran texto en inglés.
-2. Ejecuta `提取未翻译文案.cmd` (extraer textos sin traducir, Windows) o `node src/extract-strings.js`.
+2. Ejecuta `extract-strings.cmd` o `node src/extract-strings.js`.
 3. Adjunta a un issue el archivo `agy-missing-strings.json` generado en tu escritorio.
 
 La herramienta solo lee la caché local de la interfaz y `app.asar`, y no cambia nada.

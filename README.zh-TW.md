@@ -22,7 +22,7 @@
 
 1. 解壓縮 `agy-i18n-<version>-windows.zip`。若已開啟智慧型應用程式控制，請先在該 zip 上按右鍵，開啟「內容」，勾選 **解除封鎖** 後再解壓縮。
 2. 完全結束 Antigravity，包括系統匣圖示。
-3. 執行 `安装.cmd`。
+3. 執行 `install.cmd`。
 
 不需要 Node.js，也不需要系統管理員權限。
 
@@ -39,15 +39,15 @@
 
 1. 解壓縮 `agy-i18n-<version>-macos.zip`。
 2. 結束 Antigravity。
-3. 執行 `安装.command`。若遭 macOS 阻擋，請按右鍵並選擇「打開」，或執行 `bash 安装.command`。
+3. 執行 `install.command`。若遭 macOS 阻擋，請按右鍵並選擇「打開」，或執行 `bash install.command`。
 4. 若 macOS 回報「終端機」被禁止修改 App，請在 **系統設定 > 隱私權與安全性 > App 管理** 中允許「終端機」，然後重新執行。
 
 不會重新簽署應用程式。Google 的簽章保持原樣，解除安裝後即完全恢復有效。
 
 ## 解除安裝
 
-- Windows：執行 `%LOCALAPPDATA%\agy-i18n\卸载.cmd`。
-- macOS：執行 `~/Library/Application Support/agy-i18n/卸载.command`。
+- Windows：執行 `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`。
+- macOS：執行 `~/Library/Application Support/agy-i18n/uninstall.command`。
 
 原始的 `app.asar` 會逐位元組重建，並以 SHA-256 驗證。
 
@@ -82,7 +82,7 @@ Antigravity 更新會取代 `app.asar`，進而移除語言套件。以下兩種
 Antigravity 新版本會新增文字。回報方式：
 
 1. 開啟 Antigravity，前往顯示英文文字的頁面。
-2. 執行 `提取未翻译文案.cmd`（Windows）或 `node src/extract-strings.js`。
+2. 執行 `extract-strings.cmd`或 `node src/extract-strings.js`。
 3. 將桌面上產生的 `agy-missing-strings.json` 附加到 issue。
 
 此工具只讀取本機介面快取和 `app.asar`，不會做任何修改。

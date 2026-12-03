@@ -27,7 +27,8 @@ if [ ! -f "$PKG/dist/payload/boot.js" ]; then err '安装包不完整：缺少 d
 if [ "$PKG" != "$AGY_DATA_DIR" ]; then
   mkdir -p "$AGY_DATA_DIR"
   for d in src dist locales scripts; do rm -rf "${AGY_DATA_DIR:?}/$d"; cp -R "$PKG/$d" "$AGY_DATA_DIR/$d"; done
-  for f in cli.js package.json README.md LICENSE 安装.command 卸载.command; do
+  rm -f "$AGY_DATA_DIR/安装.command" "$AGY_DATA_DIR/卸载.command"
+  for f in cli.js package.json README.md LICENSE install.command uninstall.command; do
     [ -f "$PKG/$f" ] && cp "$PKG/$f" "$AGY_DATA_DIR/$f"
   done
 fi
@@ -48,7 +49,7 @@ if [ "$(json_get "$R" status)" = "already" ]; then ok "已经是最新版本（v
 log_to install.log "installed v$(json_get "$R" version) locale=$LOCALE app=$APP"
 info ''
 info '打开 Antigravity → 设置 → 外观 → 显示语言，即可随时切换语言（立即生效，无需重启）。'
-info "卸载：双击 $AGY_DATA_DIR/卸载.command，会逐字节还原原版文件。"
+info "卸载：双击 $AGY_DATA_DIR/uninstall.command，会逐字节还原原版文件。"
 if [ "$NOHEAL" = "1" ]; then
   unregister_auto_heal; info '已关闭自动修复：Antigravity 更新后若变回英文，需要重新运行安装。'
 elif register_auto_heal "$APP"; then

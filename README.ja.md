@@ -22,7 +22,7 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 
 1. `agy-i18n-<version>-windows.zip` を展開します。スマート アプリ コントロールが有効な場合は、展開する前に zip を右クリックして [プロパティ] を開き、**許可する** にチェックを入れます。
 2. タスクトレイのアイコンも含め、Antigravity を完全に終了します。
-3. `安装.cmd` (インストール) を実行します。
+3. `install.cmd` を実行します。
 
 Node.js や管理者権限は不要です。
 
@@ -39,15 +39,15 @@ Node.js や管理者権限は不要です。
 
 1. `agy-i18n-<version>-macos.zip` を展開します。
 2. Antigravity を終了します。
-3. `安装.command` (インストール) を実行します。macOS にブロックされた場合は、右クリックして [開く] を選ぶか、`bash 安装.command` を実行します。
+3. `install.command` を実行します。macOS にブロックされた場合は、右クリックして [開く] を選ぶか、`bash install.command` を実行します。
 4. ターミナルによるアプリの変更が阻止されたと macOS に表示された場合は、**システム設定 > プライバシーとセキュリティ > アプリ管理** でターミナルを許可し、もう一度実行します。
 
 アプリの再署名は行いません。Google の署名はそのまま残り、アンインストール後は完全に有効な状態に戻ります。
 
 ## アンインストール
 
-- Windows: `%LOCALAPPDATA%\agy-i18n\卸载.cmd` (アンインストール) を実行します。
-- macOS: `~/Library/Application Support/agy-i18n/卸载.command` (アンインストール) を実行します。
+- Windows: `%LOCALAPPDATA%\agy-i18n\uninstall.cmd` を実行します。
+- macOS: `~/Library/Application Support/agy-i18n/uninstall.command` を実行します。
 
 元の `app.asar` はバイト単位で再構築され、SHA-256 で検証されます。
 
@@ -82,7 +82,7 @@ Antigravity のアップデートで `app.asar` が置き換えられると、�
 Antigravity の新しいバージョンではテキストが追加されます。報告するには:
 
 1. Antigravity を開き、英語のテキストが表示されるページを開きます。
-2. `提取未翻译文案.cmd` (未翻訳テキストの抽出、Windows) または `node src/extract-strings.js` を実行します。
+2. `extract-strings.cmd` または `node src/extract-strings.js` を実行します。
 3. デスクトップに生成された `agy-missing-strings.json` を issue に添付します。
 
 このツールはローカルの UI キャッシュと `app.asar` を読み取るだけで、何も変更しません。

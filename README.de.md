@@ -22,7 +22,7 @@ Laden Sie das neueste Paket unter [Releases](https://github.com/Lucas0623z/Antig
 
 1. Entpacken Sie `agy-i18n-<version>-windows.zip`. Wenn die Intelligente App-Steuerung aktiviert ist, klicken Sie mit der rechten Maustaste auf die ZIP-Datei, öffnen Sie „Eigenschaften“ und aktivieren Sie vor dem Entpacken **Zulassen**.
 2. Beenden Sie Antigravity vollständig, einschließlich des Symbols im Infobereich.
-3. Führen Sie `安装.cmd` (Installation) aus.
+3. Führen Sie `install.cmd` aus.
 
 Weder Node.js noch Administratorrechte sind erforderlich.
 
@@ -39,15 +39,15 @@ Optionen für `scripts\install.ps1`:
 
 1. Entpacken Sie `agy-i18n-<version>-macos.zip`.
 2. Beenden Sie Antigravity.
-3. Führen Sie `安装.command` (Installation) aus. Falls macOS dies blockiert, klicken Sie mit der rechten Maustaste darauf und wählen Sie „Öffnen“, oder führen Sie `bash 安装.command` aus.
+3. Führen Sie `install.command` aus. Falls macOS dies blockiert, klicken Sie mit der rechten Maustaste darauf und wählen Sie „Öffnen“, oder führen Sie `bash install.command` aus.
 4. Meldet macOS, dass Terminal daran gehindert wurde, Apps zu ändern, erlauben Sie Terminal unter **Systemeinstellungen > Datenschutz & Sicherheit > App-Verwaltung** und führen Sie das Skript erneut aus.
 
 Die App wird nicht neu signiert. Die Signatur von Google bleibt unverändert und ist nach der Deinstallation wieder vollständig gültig.
 
 ## Deinstallation
 
-- Windows: Führen Sie `%LOCALAPPDATA%\agy-i18n\卸载.cmd` (Deinstallation) aus.
-- macOS: Führen Sie `~/Library/Application Support/agy-i18n/卸载.command` (Deinstallation) aus.
+- Windows: Führen Sie `%LOCALAPPDATA%\agy-i18n\uninstall.cmd` aus.
+- macOS: Führen Sie `~/Library/Application Support/agy-i18n/uninstall.command` aus.
 
 Die ursprüngliche `app.asar` wird byteweise identisch wiederhergestellt und per SHA-256 geprüft.
 
@@ -82,7 +82,7 @@ Protokolle: `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Sup
 Neue Antigravity-Versionen fügen neue Texte hinzu. So melden Sie diese:
 
 1. Öffnen Sie Antigravity und besuchen Sie die Seiten, die englischen Text anzeigen.
-2. Führen Sie `提取未翻译文案.cmd` (nicht übersetzte Texte extrahieren, Windows) oder `node src/extract-strings.js` aus.
+2. Führen Sie `extract-strings.cmd` (nicht übersetzte Texte extrahieren, Windows) oder `node src/extract-strings.js` aus.
 3. Hängen Sie die auf Ihrem Desktop erzeugte Datei `agy-missing-strings.json` an ein Issue an.
 
 Das Tool liest nur den lokalen UI-Cache und `app.asar` und ändert nichts.

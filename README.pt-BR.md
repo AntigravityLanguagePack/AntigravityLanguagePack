@@ -22,7 +22,7 @@ Baixe o pacote mais recente em [Releases](https://github.com/Lucas0623z/Antigrav
 
 1. Descompacte `agy-i18n-<version>-windows.zip`. Se o Controle Inteligente de Aplicativos estiver ativado, clique com o botão direito no zip, abra Propriedades e marque **Desbloquear** antes de descompactar.
 2. Feche o Antigravity por completo, incluindo o ícone na bandeja do sistema.
-3. Execute `安装.cmd` (instalar).
+3. Execute `install.cmd`.
 
 Não é preciso Node.js nem direitos de administrador.
 
@@ -39,15 +39,15 @@ Opções de `scripts\install.ps1`:
 
 1. Descompacte `agy-i18n-<version>-macos.zip`.
 2. Feche o Antigravity.
-3. Execute `安装.command` (instalar). Se o macOS bloquear, clique com o botão direito e escolha Abrir, ou execute `bash 安装.command`.
+3. Execute `install.command`. Se o macOS bloquear, clique com o botão direito e escolha Abrir, ou execute `bash install.command`.
 4. Se o macOS informar que o Terminal foi impedido de modificar apps, permita o Terminal em **Ajustes do Sistema > Privacidade e Segurança > Gerenciamento de Apps** e execute de novo.
 
 O app não é assinado novamente. A assinatura do Google fica como está e volta a ser totalmente válida após a desinstalação.
 
 ## Desinstalação
 
-- Windows: execute `%LOCALAPPDATA%\agy-i18n\卸载.cmd` (desinstalar).
-- macOS: execute `~/Library/Application Support/agy-i18n/卸载.command` (desinstalar).
+- Windows: execute `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`.
+- macOS: execute `~/Library/Application Support/agy-i18n/uninstall.command`.
 
 O `app.asar` original é reconstruído byte a byte e verificado com SHA-256.
 
@@ -82,7 +82,7 @@ Logs: `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Support/a
 Novas versões do Antigravity adicionam textos novos. Para informá-los:
 
 1. Abra o Antigravity e visite as páginas que mostram texto em inglês.
-2. Execute `提取未翻译文案.cmd` (extrair textos não traduzidos, Windows) ou `node src/extract-strings.js`.
+2. Execute `extract-strings.cmd` ou `node src/extract-strings.js`.
 3. Anexe a uma issue o arquivo `agy-missing-strings.json` gerado na sua área de trabalho.
 
 A ferramenta só lê o cache local da interface e o `app.asar` e não altera nada.

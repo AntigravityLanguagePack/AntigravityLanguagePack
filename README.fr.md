@@ -22,7 +22,7 @@ Téléchargez la dernière version du paquet depuis [Releases](https://github.co
 
 1. Décompressez `agy-i18n-<version>-windows.zip`. Si le Contrôle intelligent des applications est activé, faites un clic droit sur le zip, ouvrez Propriétés et cochez **Débloquer** avant de décompresser.
 2. Quittez complètement Antigravity, y compris l'icône de la zone de notification.
-3. Exécutez `安装.cmd` (installer).
+3. Exécutez `install.cmd`.
 
 Ni Node.js ni droits d'administrateur ne sont nécessaires.
 
@@ -39,15 +39,15 @@ Options de `scripts\install.ps1` :
 
 1. Décompressez `agy-i18n-<version>-macos.zip`.
 2. Quittez Antigravity.
-3. Exécutez `安装.command` (installer). Si macOS le bloque, faites un clic droit et choisissez Ouvrir, ou exécutez `bash 安装.command`.
+3. Exécutez `install.command`. Si macOS le bloque, faites un clic droit et choisissez Ouvrir, ou exécutez `bash install.command`.
 4. Si macOS indique que Terminal n'a pas pu modifier des apps, autorisez Terminal dans **Réglages Système > Confidentialité et sécurité > Gestion des apps**, puis relancez.
 
 L'application n'est pas re-signée. La signature de Google est laissée telle quelle et redevient entièrement valide après la désinstallation.
 
 ## Désinstallation
 
-- Windows : exécutez `%LOCALAPPDATA%\agy-i18n\卸载.cmd` (désinstaller).
-- macOS : exécutez `~/Library/Application Support/agy-i18n/卸载.command` (désinstaller).
+- Windows : exécutez `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`.
+- macOS : exécutez `~/Library/Application Support/agy-i18n/uninstall.command`.
 
 Le `app.asar` d'origine est reconstruit octet par octet et vérifié par SHA-256.
 
@@ -82,7 +82,7 @@ Journaux : `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Supp
 Les nouvelles versions d'Antigravity ajoutent du texte. Pour le signaler :
 
 1. Ouvrez Antigravity et parcourez les pages qui affichent du texte en anglais.
-2. Exécutez `提取未翻译文案.cmd` (extraire les textes non traduits, Windows) ou `node src/extract-strings.js`.
+2. Exécutez `extract-strings.cmd` (extraire les textes non traduits, Windows) ou `node src/extract-strings.js`.
 3. Joignez à une issue le fichier `agy-missing-strings.json` généré sur votre bureau.
 
 L'outil lit uniquement le cache local de l'interface et `app.asar`, et ne modifie rien.

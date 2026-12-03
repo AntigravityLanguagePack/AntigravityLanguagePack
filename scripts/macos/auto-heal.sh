@@ -42,6 +42,6 @@ log_to heal.log "repatch: ok=$(json_get "$R" ok) status=$(json_get "$R" status) 
 if [ "$(json_get "$R" ok)" = "true" ]; then
   [ "$notified" = "1" ] && notify "Antigravity 语言包" "中文界面已恢复，重新打开 Antigravity 即可。"
 else
-  notify "Antigravity 语言包" "自动恢复失败：请双击 ~/Library/Application Support/agy-i18n/安装.command 手动安装。"
+  notify "Antigravity 语言包" "自动恢复失败：请双击 ~/Library/Application Support/agy-i18n/install.command 手动安装。"
 fi
 exit 0

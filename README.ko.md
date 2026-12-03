@@ -22,7 +22,7 @@ Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네�
 
 1. `agy-i18n-<version>-windows.zip`의 압축을 풉니다. 스마트 앱 컨트롤이 켜져 있으면 압축을 풀기 전에 zip 파일을 마우스 오른쪽 버튼으로 클릭하고 속성을 열어 **차단 해제**를 선택합니다.
 2. 트레이 아이콘을 포함해 Antigravity를 완전히 종료합니다.
-3. `安装.cmd`(설치)를 실행합니다.
+3. `install.cmd`를 실행합니다.
 
 Node.js나 관리자 권한은 필요하지 않습니다.
 
@@ -39,15 +39,15 @@ Node.js나 관리자 권한은 필요하지 않습니다.
 
 1. `agy-i18n-<version>-macos.zip`의 압축을 풉니다.
 2. Antigravity를 종료합니다.
-3. `安装.command`(설치)를 실행합니다. macOS가 차단하면 마우스 오른쪽 버튼으로 클릭하고 열기를 선택하거나 `bash 安装.command`를 실행합니다.
+3. `install.command`를 실행합니다. macOS가 차단하면 마우스 오른쪽 버튼으로 클릭하고 열기를 선택하거나 `bash install.command`를 실행합니다.
 4. 터미널이 앱을 수정하지 못하도록 차단되었다는 메시지가 나타나면 **시스템 설정 > 개인정보 보호 및 보안 > 앱 관리**에서 터미널을 허용한 뒤 다시 실행합니다.
 
 앱은 다시 서명되지 않습니다. Google의 서명은 그대로 유지되며, 제거하면 다시 완전히 유효해집니다.
 
 ## 제거
 
-- Windows: `%LOCALAPPDATA%\agy-i18n\卸载.cmd`(제거)를 실행합니다.
-- macOS: `~/Library/Application Support/agy-i18n/卸载.command`(제거)를 실행합니다.
+- Windows: `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`를 실행합니다.
+- macOS: `~/Library/Application Support/agy-i18n/uninstall.command`를 실행합니다.
 
 원본 `app.asar`는 바이트 단위로 동일하게 재구성되며 SHA-256으로 검증됩니다.
 
@@ -82,7 +82,7 @@ Antigravity 업데이트는 `app.asar`를 교체하므로 언어 팩이 제거�
 새 Antigravity 버전에는 새 텍스트가 추가됩니다. 보고하려면:
 
 1. Antigravity를 열고 영어 텍스트가 표시되는 페이지를 방문합니다.
-2. `提取未翻译文案.cmd`(미번역 문구 추출, Windows) 또는 `node src/extract-strings.js`를 실행합니다.
+2. `extract-strings.cmd` 또는 `node src/extract-strings.js`를 실행합니다.
 3. 바탕 화면에 생성된 `agy-missing-strings.json`을 이슈에 첨부합니다.
 
 이 도구는 로컬 UI 캐시와 `app.asar`만 읽으며 아무것도 변경하지 않습니다.

@@ -22,7 +22,7 @@ Download the latest package from [Releases](https://github.com/Lucas0623z/Antigr
 
 1. Unzip `agy-i18n-<version>-windows.zip`. If Smart App Control is on, right-click the zip, open Properties, and check **Unblock** before unzipping.
 2. Quit Antigravity completely, including the tray icon.
-3. Run `安装.cmd` (install).
+3. Run `install.cmd`.
 
 No Node.js or administrator rights are required.
 
@@ -39,15 +39,15 @@ Options for `scripts\install.ps1`:
 
 1. Unzip `agy-i18n-<version>-macos.zip`.
 2. Quit Antigravity.
-3. Run `安装.command` (install). If macOS blocks it, right-click and choose Open, or run `bash 安装.command`.
+3. Run `install.command`. If macOS blocks it, right-click and choose Open, or run `bash install.command`.
 4. If macOS reports that Terminal was prevented from modifying apps, allow Terminal in **System Settings > Privacy & Security > App Management** and run it again.
 
 The app is not re-signed. Google's signature is left as is and becomes fully valid again after uninstalling.
 
 ## Uninstall
 
-- Windows: run `%LOCALAPPDATA%\agy-i18n\卸载.cmd`.
-- macOS: run `~/Library/Application Support/agy-i18n/卸载.command`.
+- Windows: run `%LOCALAPPDATA%\agy-i18n\uninstall.cmd`.
+- macOS: run `~/Library/Application Support/agy-i18n/uninstall.command`.
 
 The original `app.asar` is rebuilt byte for byte and verified with SHA-256.
 
@@ -82,7 +82,7 @@ Logs: `%LOCALAPPDATA%\agy-i18n\logs` (Windows), `~/Library/Application Support/a
 New Antigravity versions add new text. To report it:
 
 1. Open Antigravity and visit the pages that show English text.
-2. Run `提取未翻译文案.cmd` (Windows) or `node src/extract-strings.js`.
+2. Run `extract-strings.cmd` or `node src/extract-strings.js`.
 3. Attach the generated `agy-missing-strings.json` from your desktop to an issue.
 
 The tool reads the local UI cache and `app.asar` only and changes nothing.

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * 生成发布包 release/agy-i18n-<版本>-windows.zip（零依赖 zip 写入，文件名 UTF-8）。
- * 内容：安装.cmd 卸载.cmd cli.js package.json README.md LICENSE src/ dist/payload/ locales/ scripts/
+ * 内容：install.cmd uninstall.cmd cli.js package.json README.md LICENSE src/ dist/payload/ locales/ scripts/
  */
 const fs = require('fs');
 const path = require('path');
@@ -95,8 +95,8 @@ function collect(rel, out, prefix, skip) {
 
 const COMMON = ['cli.js', 'package.json', 'README.md', 'LICENSE', 'src', path.join('dist', 'payload'), 'locales'];
 const TARGETS = {
-  windows: { files: ['安装.cmd', '卸载.cmd', '提取未翻译文案.cmd', ...COMMON, 'scripts'], skip: (p) => p.startsWith('scripts/macos') },
-  macos: { files: ['安装.command', '卸载.command', ...COMMON, 'scripts'], skip: (p) => /^scripts\/[^/]+\.ps1$/.test(p) },
+  windows: { files: ['install.cmd', 'uninstall.cmd', 'extract-strings.cmd', ...COMMON, 'scripts'], skip: (p) => p.startsWith('scripts/macos') },
+  macos: { files: ['install.command', 'uninstall.command', ...COMMON, 'scripts'], skip: (p) => /^scripts\/[^/]+\.ps1$/.test(p) },
 };
 
 function release() {
