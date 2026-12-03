@@ -43,7 +43,8 @@ if [ "$ready" = "1" ] && [ "$changed" = "1" ]; then
   log_to update.log "repatch: ok=$(json_get "$R" ok) status=$(json_get "$R" status) $(json_get "$R" message)"
   # macOS 上替换 app.asar 是原子 rename，运行中的进程不受影响；重新打开后生效
   if [ "$(json_get "$R" ok)" = "true" ] && [ -n "$(app_pids "$APP")" ]; then
-    notify "Antigravity 语言包" "Antigravity 已更新。重新打开后即恢复中文界面。"
+    AGY_UI_LANG="$(default_lang)"; load_messages
+    notify "$(t toastTitle)" "$(t updatedReopen)"
   fi
 else
   log_to update.log 'app.asar unchanged within timeout (update not installed yet or cancelled)'

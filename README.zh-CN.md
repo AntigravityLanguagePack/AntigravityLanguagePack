@@ -72,7 +72,8 @@ Antigravity 新版本会新增文本。报告方法：
 
 1. 打开 Antigravity，访问显示英文文本的页面。
 2. 运行 `extract-strings.cmd`或 `node src/extract-strings.js`。
-3. 将桌面上生成的 `agy-missing-strings.json` 附加到 [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new) 中。
+3. 将桌面上生成的 `agy-missing-strings.json` 附加到 [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml) 中。
+4. 附上一张显示未翻译文本的截图。上传前请裁剪或打码个人信息，例如姓名、邮箱、头像、对话标题、文件路径和项目名称。
 
 该工具只读取本地界面缓存和 `app.asar`，不做任何修改。
 

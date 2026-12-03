@@ -29,7 +29,7 @@ printf 'framework... dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX\x01\x09100r00001 ...' > "$
 make_asar 2.35.2
 ORIG=$(sha "$APP/Contents/Resources/app.asar")
 
-bash "$PKG/scripts/macos/install.sh" --app "$APP" --non-interactive > "$W/i1.txt" 2>&1; c=$?
+bash "$PKG/scripts/macos/install.sh" --app "$APP" --locale zh-CN --non-interactive > "$W/i1.txt" 2>&1; c=$?
 [ $c -eq 0 ] && grep -q '安装完成' "$W/i1.txt" && ok "install.sh 安装成功" || { bad "install.sh (exit $c)"; cat "$W/i1.txt"; }
 [ -f "$AGY_DATA_DIR/cli.js" ] && [ -x "$AGY_DATA_DIR/scripts/macos/repatch-after-update.sh" ] && ok "语言包已复制到 ~/Library/Application Support/agy-i18n" || bad "数据目录"
 [ "$(sha "$APP/Contents/Resources/app.asar")" != "$ORIG" ] && ok "app.asar 已打补丁" || bad "未打补丁"

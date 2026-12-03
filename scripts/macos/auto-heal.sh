@@ -12,6 +12,7 @@ SETTINGS="$AGY_DATA_DIR/settings.json"
 APP="$(sed -nE 's/.*"appDir":"([^"]*)".*/\1/p' "$SETTINGS")"
 LOCALE="$(sed -nE 's/.*"locale":"([^"]*)".*/\1/p' "$SETTINGS")"; [ -n "$LOCALE" ] || LOCALE=zh-CN
 is_app "$APP" || exit 0
+AGY_UI_LANG="$(default_lang)"; load_messages
 ASAR="$APP/Contents/Resources/app.asar"
 
 asar_patched "$ASAR" && exit 0
@@ -28,7 +29,7 @@ log_to heal.log 'language pack missing (Antigravity updated or reinstalled)'
 deadline=$(( $(date +%s) + MAX_WAIT_MIN * 60 )); notified=0
 while [ -n "$(app_pids "$APP")" ]; do
   if [ "$notified" = "0" ]; then
-    notify "Antigravity 语言包" "Antigravity 已更新。退出 Antigravity 后将自动恢复中文界面。"
+    notify "$(t toastTitle)" "$(t healWaitingMac)"
     log_to heal.log 'waiting for Antigravity to exit'; notified=1
   fi
   [ "$(date +%s)" -gt "$deadline" ] && { log_to heal.log 'gave up waiting; will retry next run'; exit 0; }
@@ -40,8 +41,8 @@ asar_patched "$ASAR" && exit 0
 R="$(run_cli "$AGY_DATA_DIR" "$APP" apply --locale "$LOCALE")"
 log_to heal.log "repatch: ok=$(json_get "$R" ok) status=$(json_get "$R" status) $(json_get "$R" message)"
 if [ "$(json_get "$R" ok)" = "true" ]; then
-  [ "$notified" = "1" ] && notify "Antigravity 语言包" "中文界面已恢复，重新打开 Antigravity 即可。"
+  [ "$notified" = "1" ] && notify "$(t toastTitle)" "$(t healDone)"
 else
-  notify "Antigravity 语言包" "自动恢复失败：请双击 ~/Library/Application Support/agy-i18n/install.command 手动安装。"
+  notify "$(t toastTitle)" "$(t healManualMac)"
 fi
 exit 0

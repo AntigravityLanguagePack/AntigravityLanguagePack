@@ -1,8 +1,10 @@
-﻿# 提取本机 Antigravity 界面里词典还没有的英文文案（只读），结果保存到桌面 agy-missing-strings.json
+﻿# Export English UI text from the local Antigravity that the dictionary does not cover yet (read-only).
+# The result is saved to the Desktop as agy-missing-strings.json.
 param([string]$AppDir, [switch]$NonInteractive)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 $PackageRoot = Split-Path -Parent $PSScriptRoot
+$script:AgyUiLang = Get-AgyDefaultLang $script:AgyDataDir
 $failed = $false
 try {
     $AppDir = Find-AntigravityDir $AppDir
@@ -18,9 +20,9 @@ try {
         if ($null -eq $prev) { Remove-Item Env:\ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue } else { $env:ELECTRON_RUN_AS_NODE = $prev }
     }
     Write-Info ''
-    Write-Info "请把 $out 发给维护者，用于补全词典。"
+    Write-Info (T 'extractSend' $out)
 } catch {
-    Write-Err2 "提取失败：$($_.Exception.Message)"
+    Write-Err2 (T 'extractFailed' $_.Exception.Message)
     $failed = $true
 }
 Wait-BeforeClose $NonInteractive $failed

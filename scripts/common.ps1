@@ -6,6 +6,113 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $script:AgyDataDir = Join-Path $env:LOCALAPPDATA 'agy-i18n'
 
+# ---------- 多语言提示 ----------
+$script:AgyLangs = @(
+    @{ c = 'en'; n = 'English' }, @{ c = 'zh-CN'; n = '简体中文' }, @{ c = 'zh-TW'; n = '繁體中文' },
+    @{ c = 'ja'; n = '日本語' }, @{ c = 'ko'; n = '한국어' }, @{ c = 'es'; n = 'Español' },
+    @{ c = 'fr'; n = 'Français' }, @{ c = 'de'; n = 'Deutsch' }, @{ c = 'pt-BR'; n = 'Português (Brasil)' },
+    @{ c = 'ru'; n = 'Русский' }
+)
+$script:AgyUiLang = 'en'
+$script:AgyMessages = $null
+try {
+    $script:AgyMessages = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'messages.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+} catch { $script:AgyMessages = $null }
+
+function Test-AgyLang([string]$Code) { return [bool]($script:AgyLangs | Where-Object { $_.c -eq $Code }) }
+
+# 取当前界面语言的提示文字；缺失时回退英文
+function T([string]$Key) {
+    $text = $null
+    if ($script:AgyMessages) {
+        foreach ($lang in @($script:AgyUiLang, 'en')) {
+            $set = $script:AgyMessages.PSObject.Properties[$lang]
+            if ($set -and $set.Value.PSObject.Properties[$Key]) { $text = $set.Value.PSObject.Properties[$Key].Value; break }
+        }
+    }
+    if (-not $text) { $text = $Key }
+    if ($args.Count -gt 0) { return ($text -f $args) }
+    return $text
+}
+
+# 默认语言：上次的选择 > 系统界面语言 > English
+function Get-AgyDefaultLang([string]$DataDir) {
+    try {
+        $sf = Join-Path $DataDir 'settings.json'
+        if (Test-Path -LiteralPath $sf) {
+            $saved = Get-Content -LiteralPath $sf -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($saved.PSObject.Properties['uiLang'] -and (Test-AgyLang $saved.uiLang)) { return $saved.uiLang }
+        }
+    } catch { }
+    $name = [System.Globalization.CultureInfo]::CurrentUICulture.Name
+    if (Test-AgyLang $name) { return $name }
+    if ($name -match '^zh-(Hant|TW|HK|MO)') { return 'zh-TW' }
+    if ($name -match '^zh') { return 'zh-CN' }
+    if ($name -match '^pt') { return 'pt-BR' }
+    $base = ($name -split '-')[0]
+    if (Test-AgyLang $base) { return $base }
+    return 'en'
+}
+
+# 上下键选择语言，回车确认（控制台被重定向时直接返回默认值）
+function Select-AgyLanguage([string]$Default) {
+    $items = $script:AgyLangs
+    $n = $items.Count
+    $i = 0
+    for ($k = 0; $k -lt $n; $k++) { if ($items[$k].c -eq $Default) { $i = $k } }
+    try { if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) { return $Default } } catch { return $Default }
+
+    $prev = $script:AgyUiLang
+    $script:AgyUiLang = $Default
+    Write-Host (T 'selectLanguage')
+    if ($Default -ne 'en') { $script:AgyUiLang = 'en'; Write-Host (T 'selectLanguage') -ForegroundColor DarkGray }
+    $script:AgyUiLang = $prev
+    for ($k = 0; $k -lt $n; $k++) { Write-Host '' }
+    $top = [Console]::CursorTop - $n
+    $cursorWas = $true
+    try { $cursorWas = [Console]::CursorVisible; [Console]::CursorVisible = $false } catch { }
+    $render = {
+        for ($k = 0; $k -lt $n; $k++) {
+            [Console]::SetCursorPosition(0, $top + $k)
+            if ($k -eq $i) { Write-Host ('  > ' + $items[$k].n + '   ') -ForegroundColor Black -BackgroundColor Cyan -NoNewline; Write-Host '          ' -NoNewline }
+            else { Write-Host ('    ' + $items[$k].n + '             ') -NoNewline }
+        }
+    }
+    try {
+        & $render
+        while ($true) {
+            $key = [Console]::ReadKey($true)
+            if ($key.Key -eq 'Enter') { break }
+            switch ($key.Key) {
+                'UpArrow' { $i = ($i - 1 + $n) % $n }
+                'DownArrow' { $i = ($i + 1) % $n }
+                'Home' { $i = 0 }
+                'End' { $i = $n - 1 }
+            }
+            & $render
+        }
+    } finally {
+        [Console]::SetCursorPosition(0, $top + $n)
+        try { [Console]::CursorVisible = $cursorWas } catch { }
+    }
+    Write-Host ''
+    return $items[$i].c
+}
+
+# 补丁程序返回的错误码 → 当前语言的说明
+function Get-AgyErrorText($Result) {
+    $code = Get-Prop $Result 'error'
+    switch ($code) {
+        'APP_RUNNING' { return (T 'errAppRunning') }
+        'ASAR_INTEGRITY_ON' { return (T 'errIntegrity') }
+        'RESTORE_FAILED' { return (T 'errRestore') }
+        'ORIGINAL_MISMATCH' { return (T 'errMismatch') }
+        'MAC_PERMISSION' { return (T 'errMacPermission') }
+        'NO_ASAR' { return (T 'badDir' (Get-Prop $Result 'appDir')) }
+    }
+    return (Get-Prop $Result 'message')
+}
+
 function Write-Info([string]$Text) { Write-Host $Text }
 function Write-Ok([string]$Text) { Write-Host $Text -ForegroundColor Green }
 function Write-Warn2([string]$Text) { Write-Host $Text -ForegroundColor Yellow }
@@ -20,7 +127,7 @@ function Test-AntigravityDir([string]$Dir) {
 function Find-AntigravityDir([string]$Override) {
     if ($Override) {
         if (Test-AntigravityDir $Override) { return (Resolve-Path -LiteralPath $Override).Path }
-        throw "指定的目录不是 Antigravity 桌面端安装目录（缺少 resources\app.asar）：$Override"
+        throw (T 'badDir' $Override)
     }
     $candidates = New-Object System.Collections.Generic.List[string]
     if ($env:LOCALAPPDATA) { $candidates.Add((Join-Path $env:LOCALAPPDATA 'Programs\antigravity')) }
@@ -40,7 +147,7 @@ function Find-AntigravityDir([string]$Override) {
         # Antigravity IDE（VS Code 分支）用的是 resources\app 目录，不是 app.asar，会被自然排除
         if (Test-AntigravityDir $c) { return (Resolve-Path -LiteralPath $c).Path }
     }
-    throw '没有找到 Antigravity 桌面端。若安装在其它位置，请用 -AppDir "安装目录" 指定。'
+    throw (T 'notFoundWin')
 }
 
 function Get-AntigravityExe([string]$AppDir) {
@@ -65,7 +172,7 @@ function Get-AppProcesses([string]$AppDir) {
 function Wait-AppClosed([string]$AppDir, [switch]$NonInteractive) {
     while (@(Get-AppProcesses $AppDir).Count -gt 0) {
         if ($NonInteractive) { return $false }
-        Write-Warn2 'Antigravity 正在运行。请先完全退出它（包括右下角托盘图标），然后按回车继续；输入 q 取消。'
+        Write-Warn2 (T 'appRunningWin')
         $answer = Read-Host
         if ($answer -eq 'q') { return $false }
     }
@@ -111,7 +218,7 @@ function Get-JsRuntime([string]$AppDir) {
     }
     $node = Get-Command node -ErrorAction SilentlyContinue
     if ($node) { return @{ Path = $node.Source; RunAsNode = $false } }
-    throw '此版本 Antigravity 禁止以 Node 模式运行，且系统中未找到 Node.js。请安装 Node.js 18+ 后重试。'
+    throw (T 'errNoRuntime')
 }
 
 function Quote-Arg([string]$a) {
@@ -137,7 +244,7 @@ function Invoke-AgyCli([string]$DataDir, [string]$AppDir, [string[]]$CliArgs) {
         if ($text) { $line = ($text -split "`r?`n" | Where-Object { $_.StartsWith('{') } | Select-Object -Last 1) }
         if (-not $line) {
             $e = Get-Content -LiteralPath $err -Raw -Encoding UTF8
-            throw "补丁程序没有返回结果（退出码 $($p.ExitCode)）：$e"
+            throw "The patcher returned no result (exit code $($p.ExitCode)): $e"
         }
         return ($line | ConvertFrom-Json)
     } finally {
@@ -194,7 +301,7 @@ function Register-AgyAutoHeal([string]$DataDir) {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskPath $script:AgyTaskPath -TaskName $script:AgyTaskName -Action $action `
         -Trigger @($logon, $repeat) -Settings $settings -Principal $principal `
-        -Description 'Antigravity 语言包：更新后自动恢复（检测到语言包丢失时重新安装；不结束 Antigravity）' -Force | Out-Null
+        -Description 'Antigravity Language Pack: re-applies the language pack after Antigravity updates (never kills Antigravity).' -Force | Out-Null
     return $true
 }
 
@@ -216,9 +323,9 @@ function Start-AntigravityDetached([string]$AppDir) {
 function Wait-BeforeClose([bool]$NonInteractive, [bool]$Failed) {
     if ($NonInteractive) { return }
     Write-Host ''
-    if ($Failed) { [void](Read-Host '按回车键关闭此窗口'); return }
-    $a = Read-Host '是否关闭此窗口？[Y/n]'
-    if ($a -eq 'n' -or $a -eq 'N') { [void](Read-Host '按回车键关闭此窗口') }
+    if ($Failed) { [void](Read-Host (T 'pressEnterClose')); return }
+    $a = Read-Host (T 'closePrompt')
+    if ($a -eq 'n' -or $a -eq 'N') { [void](Read-Host (T 'pressEnterClose')) }
 }
 
 # 安全读取 JSON 结果中可能不存在的字段（StrictMode 下直接访问会抛异常）

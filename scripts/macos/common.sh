@@ -9,13 +9,92 @@ ok()   { printf '\033[32m%s\033[0m\n' "$*"; }
 warn() { printf '\033[33m%s\033[0m\n' "$*"; }
 err()  { printf '\033[31m%s\033[0m\n' "$*" >&2; }
 
+# ---------- 多语言提示 ----------
+AGY_MSG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/messages"
+AGY_LANG_CODES=(en zh-CN zh-TW ja ko es fr de pt-BR ru)
+AGY_LANG_NAMES=("English" "简体中文" "繁體中文" "日本語" "한국어" "Español" "Français" "Deutsch" "Português (Brasil)" "Русский")
+AGY_UI_LANG="${AGY_UI_LANG:-}"
+
+is_lang() { local c; for c in "${AGY_LANG_CODES[@]}"; do [ "$c" = "$1" ] && return 0; done; return 1; }
+
+load_messages() {
+  [ -f "$AGY_MSG_DIR/en.sh" ] && . "$AGY_MSG_DIR/en.sh"
+  [ -n "$AGY_UI_LANG" ] && [ "$AGY_UI_LANG" != "en" ] && [ -f "$AGY_MSG_DIR/$AGY_UI_LANG.sh" ] && . "$AGY_MSG_DIR/$AGY_UI_LANG.sh"
+  return 0
+}
+
+# t <key> [arg]：当前语言的提示文字（{0} 替换为 arg）
+t() { local v="M_$1"; local s="${!v:-$1}"; s="${s//\{0\}/${2:-}}"; printf '%s' "$s"; }
+
+# 把系统语言标识映射到支持的语言
+map_lang() {
+  case "$1" in
+    zh-Hant*|zh_TW*|zh-TW*|zh_HK*|zh-HK*|zh_MO*|zh-MO*) echo zh-TW ;;
+    zh*) echo zh-CN ;;
+    pt*) echo pt-BR ;;
+    ja*) echo ja ;; ko*) echo ko ;; es*) echo es ;; fr*) echo fr ;; de*) echo de ;; ru*) echo ru ;;
+    *) echo en ;;
+  esac
+}
+
+# 默认语言：上次的选择 > 系统语言 > English
+default_lang() {
+  local saved=""
+  [ -f "$AGY_DATA_DIR/settings.json" ] && saved="$(sed -nE 's/.*"uiLang":"([^"]*)".*/\1/p' "$AGY_DATA_DIR/settings.json")"
+  if [ -n "$saved" ] && is_lang "$saved"; then echo "$saved"; return; fi
+  local sys=""
+  command -v defaults >/dev/null 2>&1 && sys="$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2p' | tr -d ' ",')"
+  [ -n "$sys" ] || sys="${LC_ALL:-${LANG:-en}}"
+  map_lang "$sys"
+}
+
+# 上下键选择语言、回车确认；结果放在 AGY_SELECTED（非终端时直接用默认值）
+select_language() { # $1=default
+  local n=${#AGY_LANG_CODES[@]} i=0 k key rest first=1
+  for k in "${!AGY_LANG_CODES[@]}"; do [ "${AGY_LANG_CODES[$k]}" = "$1" ] && i=$k; done
+  if [ ! -t 0 ] || [ ! -t 1 ]; then AGY_SELECTED="$1"; return 0; fi
+  AGY_UI_LANG="$1"; load_messages; printf '%s\n' "$(t selectLanguage)"
+  if [ "$1" != "en" ]; then AGY_UI_LANG=en; load_messages; printf '\033[2m%s\033[0m\n' "$(t selectLanguage)"; fi
+  tput civis 2>/dev/null || true
+  while true; do
+    [ $first -eq 0 ] && printf '\033[%dA' "$n"
+    first=0
+    for k in "${!AGY_LANG_CODES[@]}"; do
+      if [ "$k" -eq "$i" ]; then printf '\r\033[K  \033[30;46m> %s \033[0m\n' "${AGY_LANG_NAMES[$k]}"
+      else printf '\r\033[K    %s\n' "${AGY_LANG_NAMES[$k]}"; fi
+    done
+    IFS= read -rsn1 key
+    if [ "$key" = $'\x1b' ]; then
+      read -rsn2 -t 1 rest || rest=""
+      case "$rest" in '[A') i=$(( (i - 1 + n) % n )) ;; '[B') i=$(( (i + 1) % n )) ;; esac
+    elif [ -z "$key" ]; then break
+    fi
+  done
+  tput cnorm 2>/dev/null || true
+  printf '\n'
+  AGY_SELECTED="${AGY_LANG_CODES[$i]}"
+}
+
+# 补丁程序返回的错误码 → 当前语言的说明
+err_text() { # $1=json
+  case "$(json_get "$1" error)" in
+    APP_RUNNING) t errAppRunning ;;
+    ASAR_INTEGRITY_ON) t errIntegrity ;;
+    RESTORE_FAILED) t errRestore ;;
+    ORIGINAL_MISMATCH) t errMismatch ;;
+    MAC_PERMISSION) t errMacPermission ;;
+    NO_RUNTIME) t errNoRuntime ;;
+    *) json_get "$1" message ;;
+  esac
+}
+
 is_app() { [ -f "$1/Contents/Resources/app.asar" ]; }
 
 # 查找 Antigravity 桌面端（Antigravity IDE 使用 Resources/app 目录，不含 app.asar，会被排除）
 find_app() {
   if [ -n "${1:-}" ]; then
     if is_app "$1"; then (cd "$1" && pwd); return 0; fi
-    err "不是 Antigravity 桌面端（缺少 Contents/Resources/app.asar）：$1"; return 1
+    err "$(t badDir "$1")"; return 1
   fi
   local c
   for c in "/Applications/Antigravity.app" "$HOME/Applications/Antigravity.app"; do
@@ -26,7 +105,7 @@ find_app() {
       if is_app "$c"; then printf '%s\n' "$c"; return 0; fi
     done < <(mdfind "kMDItemFSName == 'Antigravity*.app'c" 2>/dev/null)
   fi
-  err '没有找到 Antigravity 桌面端。若安装在其它位置，请用 --app "/路径/Antigravity.app" 指定。'
+  err "$(t notFoundMac)"
   return 1
 }
 
@@ -43,7 +122,7 @@ app_pids() { pgrep -f "$1/Contents/MacOS/" 2>/dev/null || true; }
 wait_app_closed() { # $1=app $2=noninteractive(0/1)
   while [ -n "$(app_pids "$1")" ]; do
     if [ "${2:-0}" = "1" ]; then return 1; fi
-    warn '检测到 Antigravity 正在运行。请先退出它（⌘Q），然后按回车继续；输入 q 取消。'
+    warn "$(t appRunningMac)"
     local a; read -r a
     [ "$a" = "q" ] && return 1
   done
@@ -70,7 +149,7 @@ run_cli() { # $1=data $2=app 其余=参数
   elif command -v node >/dev/null 2>&1; then
     node "$data/cli.js" "$@" --app-dir "$app" --data-dir "$data" --json
   else
-    printf '{"ok":false,"error":"NO_RUNTIME","message":"此版本 Antigravity 禁止以 Node 模式运行，且未找到 Node.js。请安装 Node.js 18+ 后重试。"}\n'
+    printf '{"ok":false,"error":"NO_RUNTIME","message":"Node mode is disabled and Node.js was not found."}\n'
   fi
 }
 
@@ -133,10 +212,12 @@ unregister_auto_heal() {
 
 # 结束时询问是否关闭终端窗口（.command 双击打开的窗口）；出错时总是停下来
 close_prompt() { # $1=failed(0/1)
+  [ -n "$AGY_UI_LANG" ] || AGY_UI_LANG="$(default_lang)"
+  load_messages
   printf '\n'
-  if [ "${1:-0}" = "1" ]; then printf '按回车键关闭此窗口'; read -r _; fi
+  if [ "${1:-0}" = "1" ]; then printf '%s ' "$(t pressEnterClose)"; read -r _; fi
   if [ "${1:-0}" != "1" ]; then
-    printf '是否关闭此窗口？[Y/n] '; read -r a
+    printf '%s ' "$(t closePrompt)"; read -r a
     if [ "$a" = "n" ] || [ "$a" = "N" ]; then return 0; fi
   fi
   # 进程结束后再关闭本窗口（避免"是否终止进程"的确认框）

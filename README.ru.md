@@ -72,7 +72,8 @@
 
 1. Откройте Antigravity и зайдите на страницы, где отображается английский текст.
 2. Запустите `extract-strings.cmd` или `node src/extract-strings.js`.
-3. Приложите к [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new) созданный на рабочем столе файл `agy-missing-strings.json`.
+3. Приложите к [issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml) созданный на рабочем столе файл `agy-missing-strings.json`.
+4. Приложите снимок экрана с непереведенным текстом. Перед загрузкой обрежьте или размойте личные данные: имя, адрес электронной почты, аватар, названия бесед, пути к файлам и названия проектов.
 
 Инструмент только читает локальный кеш интерфейса и `app.asar` и ничего не изменяет.
 

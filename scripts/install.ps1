@@ -1,10 +1,10 @@
-﻿# 安装 / 更新 Antigravity 原生语言包
-#   powershell -ExecutionPolicy Bypass -File install.ps1 [-AppDir <目录>] [-Locale zh-CN|zh-TW|en|system] [-NoAutoHeal] [-NonInteractive]
+﻿# Install or update the Antigravity Language Pack
+#   powershell -ExecutionPolicy Bypass -File install.ps1 [-AppDir <folder>] [-Locale <code>|system] [-NoAutoHeal] [-NonInteractive]
+# Without -Locale, an arrow-key menu asks for the language (used for these messages and as Antigravity's display language).
 [CmdletBinding()]
 param(
     [string]$AppDir,
-    [ValidatePattern('^(system|en|zh-CN|zh-TW|ja|ko|es|fr|de|pt-BR|ru)$')]
-    [string]$Locale = 'zh-CN',
+    [string]$Locale,
     [switch]$NoAutoHeal,
     [switch]$NonInteractive
 )
@@ -13,17 +13,30 @@ $ErrorActionPreference = 'Stop'
 
 $PackageRoot = Split-Path -Parent $PSScriptRoot
 $DataDir = $script:AgyDataDir
+$failed = $false
+
+# 0) Language: -Locale > menu > last choice / system language
+$default = Get-AgyDefaultLang $DataDir
+if ($Locale) {
+    if ($Locale -ne 'system' -and -not (Test-AgyLang $Locale)) { Write-Err2 "Unknown -Locale: $Locale"; exit 2 }
+    $uiLang = if ($Locale -eq 'system') { $default } else { $Locale }
+} elseif ($NonInteractive) {
+    $uiLang = $default
+    $Locale = $default
+} else {
+    $uiLang = Select-AgyLanguage $default
+    $Locale = $uiLang
+}
+$script:AgyUiLang = $uiLang
 
 try {
-    Write-Info '== Antigravity 原生语言包 安装 =='
+    Write-Info (T 'installTitle')
     $AppDir = Find-AntigravityDir $AppDir
-    Write-Info "Antigravity 安装目录：$AppDir"
+    Write-Info (T 'appDir' $AppDir)
 
-    if (-not (Test-Path -LiteralPath (Join-Path $PackageRoot 'dist\payload\boot.js'))) {
-        throw '安装包不完整：缺少 dist\payload（请使用发布的 zip，或先运行 npm run build）。'
-    }
+    if (-not (Test-Path -LiteralPath (Join-Path $PackageRoot 'dist\payload\boot.js'))) { throw (T 'incomplete') }
 
-    # 1) 把语言包复制到 %LOCALAPPDATA%\agy-i18n（更新衔接脚本需要它；备份与日志也在这里）
+    # 1) Copy the pack to %LOCALAPPDATA%\agy-i18n (needed by the update bridge; backups and logs live here)
     $samePlace = [string]::Equals((Resolve-Path -LiteralPath $PackageRoot).Path.TrimEnd('\'), $DataDir.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase)
     if (-not $samePlace) {
         New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
@@ -32,58 +45,51 @@ try {
             if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
             Copy-Item -LiteralPath (Join-Path $PackageRoot $d) -Destination $target -Recurse -Force
         }
-        foreach ($f in @('cli.js', 'package.json', 'README.md', 'LICENSE')) {
-            $p = Join-Path $PackageRoot $f
-            if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force }
-        }
         foreach ($old in @('安装.cmd', '卸载.cmd')) { Remove-Item -LiteralPath (Join-Path $DataDir $old) -ErrorAction SilentlyContinue }
-        foreach ($f in @('install.cmd', 'uninstall.cmd', 'extract-strings.cmd')) {
+        foreach ($f in @('cli.js', 'package.json', 'README.md', 'LICENSE', 'install.cmd', 'uninstall.cmd', 'extract-strings.cmd')) {
             $p = Join-Path $PackageRoot $f
             if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force }
         }
     }
-    # 去掉"来自网络"标记，避免智能应用控制 / 执行策略拦截后台脚本
+    # Clear the Mark of the Web so Smart App Control / execution policy do not block the background scripts
     if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') {
         try { Get-ChildItem -LiteralPath $DataDir -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue } catch { }
     }
-    @{ locale = $Locale; appDir = $AppDir } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $DataDir 'settings.json') -Encoding UTF8
+    @{ locale = $Locale; uiLang = $uiLang; appDir = $AppDir } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $DataDir 'settings.json') -Encoding UTF8
 
-    # 2) 需要 Antigravity 处于关闭状态（不会强制结束它）
+    # 2) Antigravity must be closed (it is never killed)
     if (-not (Wait-AppClosed $AppDir -NonInteractive:$NonInteractive)) {
-        Write-Warn2 '已取消：Antigravity 仍在运行，没有做任何修改。'
+        Write-Warn2 (T 'cancelled')
         Wait-BeforeClose $NonInteractive $true
         exit 3
     }
 
-    # 3) 打补丁
+    # 3) Patch
     $r = Invoke-AgyCli $DataDir $AppDir @('apply', '--locale', $Locale)
-    if (-not $r.ok) { throw $r.message }
-    if ($r.status -eq 'already') { Write-Ok "已经是最新版本（v$($r.version)），无需改动。" }
-    else { Write-Ok "安装完成（v$($r.version)）。" }
+    if (-not $r.ok) { throw (Get-AgyErrorText $r) }
+    if ($r.status -eq 'already') { Write-Ok (T 'already' $r.version) } else { Write-Ok (T 'installed' $r.version) }
     Write-Info ''
-    Write-Info '打开 Antigravity → 设置 → 外观 → 显示语言，即可随时切换语言（立即生效，无需重启）。'
-    Write-Info "卸载：运行 $DataDir\uninstall.cmd，会逐字节还原原版文件。"
-    Write-AgyLog $DataDir 'install.log' "installed v$($r.version) locale=$Locale app=$AppDir"
+    Write-Info (T 'howToSwitch')
+    Write-Info (T 'howToUninstall' (Join-Path $DataDir 'uninstall.cmd'))
+    Write-AgyLog $DataDir 'install.log' "installed v$($r.version) locale=$Locale ui=$uiLang app=$AppDir"
 
-    # 自动修复：Antigravity 以任何方式更新后，自动把语言包装回去
+    # Auto-heal: restore the pack after any kind of Antigravity update
     if ($NoAutoHeal) {
         Unregister-AgyAutoHeal
-        Write-Info '已关闭自动修复：Antigravity 更新后若变回英文，需要重新运行安装。'
+        Write-Info (T 'healOff')
     } else {
-        try {
-            if (Register-AgyAutoHeal $DataDir) { Write-Ok '已开启自动修复：Antigravity 更新后会自动恢复语言包（任务计划 \agy-i18n\AutoHeal）。' }
-        } catch { Write-Warn2 "自动修复未能开启：$($_.Exception.Message)" }
+        try { if (Register-AgyAutoHeal $DataDir) { Write-Ok (T 'healOn') } } catch { Write-Warn2 (T 'healFailed' $_.Exception.Message) }
     }
 
     if (-not $NonInteractive) {
-        $ans = Read-Host '现在启动 Antigravity 吗？[Y/n]'
+        $ans = Read-Host (T 'launchPrompt')
         if ($ans -ne 'n' -and $ans -ne 'N') { Start-AntigravityDetached $AppDir }
     }
-    Wait-BeforeClose $NonInteractive $false
-    exit 0
 } catch {
-    Write-Err2 "安装失败：$($_.Exception.Message)"
-    Write-Info '没有对 Antigravity 做任何不可恢复的修改。'
-    Wait-BeforeClose $NonInteractive $true
-    exit 1
+    Write-Err2 (T 'installFailed' $_.Exception.Message)
+    Write-Info (T 'noChange')
+    $failed = $true
 }
+Wait-BeforeClose $NonInteractive $failed
+if ($failed) { exit 1 }
+exit 0

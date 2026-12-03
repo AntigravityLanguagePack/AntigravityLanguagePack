@@ -20,6 +20,7 @@ try {
     $settings = Get-Content -LiteralPath $settingsFile -Raw -Encoding UTF8 | ConvertFrom-Json
     $AppDir = Get-Prop $settings 'appDir'
     $locale = Get-Prop $settings 'locale'; if (-not $locale) { $locale = 'zh-CN' }
+    $script:AgyUiLang = Get-AgyDefaultLang $DataDir
     if (-not $AppDir -or -not (Test-AntigravityDir $AppDir)) {
         try { $AppDir = Find-AntigravityDir $null } catch { exit 0 }   # Antigravity 被卸载或移动
     }
@@ -35,7 +36,7 @@ try {
     $notified = $false
     while (@(Get-AppProcesses $AppDir).Count -gt 0) {
         if (-not $notified) {
-            Show-AgyToast 'Antigravity 语言包' 'Antigravity 已更新。关闭 Antigravity 后将自动恢复中文界面。'
+            Show-AgyToast (T 'toastTitle') (T 'healWaitingWin')
             Write-AgyLog $DataDir 'heal.log' 'waiting for Antigravity to exit'
             $notified = $true
         }
@@ -58,7 +59,7 @@ try {
 
     $r = Invoke-AgyCli $DataDir $AppDir @('apply', '--locale', $locale)
     Write-AgyLog $DataDir 'heal.log' ("repatch: ok={0} status={1} {2}" -f (Get-Prop $r 'ok'), (Get-Prop $r 'status'), (Get-Prop $r 'message'))
-    if ((Get-Prop $r 'ok') -and $notified) { Show-AgyToast 'Antigravity 语言包' '中文界面已恢复，重新打开 Antigravity 即可。' }
+    if ((Get-Prop $r 'ok') -and $notified) { Show-AgyToast (T 'toastTitle') (T 'healDone') }
 } catch {
     Write-AgyLog $DataDir 'heal.log' "error: $($_.Exception.Message)"
 } finally {

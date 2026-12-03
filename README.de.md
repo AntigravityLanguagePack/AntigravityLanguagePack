@@ -72,7 +72,8 @@ Neue Antigravity-Versionen fügen neue Texte hinzu. So melden Sie diese:
 
 1. Öffnen Sie Antigravity und besuchen Sie die Seiten, die englischen Text anzeigen.
 2. Führen Sie `extract-strings.cmd` (nicht übersetzte Texte extrahieren, Windows) oder `node src/extract-strings.js` aus.
-3. Hängen Sie die auf Ihrem Desktop erzeugte Datei `agy-missing-strings.json` an [ein Issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new) an.
+3. Hängen Sie die auf Ihrem Desktop erzeugte Datei `agy-missing-strings.json` an [ein Issue](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml) an.
+4. Fügen Sie einen Screenshot des nicht übersetzten Texts hinzu. Schneiden Sie vor dem Hochladen persönliche Informationen wie Name, E-Mail-Adresse, Profilbild, Unterhaltungstitel, Dateipfade und Projektnamen ab oder machen Sie sie unkenntlich.
 
 Das Tool liest nur den lokalen UI-Cache und `app.asar` und ändert nichts.
 

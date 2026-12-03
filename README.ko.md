@@ -72,7 +72,8 @@ Antigravity 업데이트는 `app.asar`를 교체하므로 언어 팩이 제거�
 
 1. Antigravity를 열고 영어 텍스트가 표시되는 페이지를 방문합니다.
 2. `extract-strings.cmd` 또는 `node src/extract-strings.js`를 실행합니다.
-3. 바탕 화면에 생성된 `agy-missing-strings.json`을 [이슈](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new)에 첨부합니다.
+3. 바탕 화면에 생성된 `agy-missing-strings.json`을 [이슈](https://github.com/Lucas0623z/AntigravityLanguagePack/issues/new?template=missing-translation.yml)에 첨부합니다.
+4. 번역되지 않은 텍스트가 보이는 스크린샷을 첨부합니다. 업로드하기 전에 이름, 이메일 주소, 프로필 사진, 대화 제목, 파일 경로, 프로젝트 이름 같은 개인 정보는 잘라내거나 가려 주세요.
 
 이 도구는 로컬 UI 캐시와 `app.asar`만 읽으며 아무것도 변경하지 않습니다.
 

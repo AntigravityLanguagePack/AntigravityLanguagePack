@@ -1,29 +1,41 @@
 #!/usr/bin/env bash
-# 安装 / 更新 Antigravity 原生语言包（macOS）
-#   bash install.sh [--app /Applications/Antigravity.app] [--locale <语言>] [--no-auto-heal] [--non-interactive]
+# Install or update the Antigravity Language Pack (macOS)
+#   bash install.sh [--app /Applications/Antigravity.app] [--locale <code>|system] [--no-auto-heal] [--non-interactive]
+# Without --locale, an arrow-key menu asks for the language (used for these messages and as Antigravity's display language).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/../.." && pwd)"
 . "$HERE/common.sh"
 
-APP_ARG=""; LOCALE="zh-CN"; NONINT=0; NOHEAL=0
+APP_ARG=""; LOCALE=""; NONINT=0; NOHEAL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --app) APP_ARG="$2"; shift 2 ;;
     --locale) LOCALE="$2"; shift 2 ;;
     --no-auto-heal) NOHEAL=1; shift ;;
     --non-interactive) NONINT=1; shift ;;
-    *) err "未知参数：$1"; exit 2 ;;
+    *) err "Unknown option: $1"; exit 2 ;;
   esac
 done
-case "$LOCALE" in system|en|zh-CN|zh-TW|ja|ko|es|fr|de|pt-BR|ru) ;; *) err "无效的语言：$LOCALE"; exit 2 ;; esac
 
-info '== Antigravity 原生语言包 安装（macOS）=='
+# 0) Language: --locale > menu > last choice / system language
+DEFAULT="$(default_lang)"
+if [ -n "$LOCALE" ]; then
+  if [ "$LOCALE" != "system" ] && ! is_lang "$LOCALE"; then err "Unknown --locale: $LOCALE"; exit 2; fi
+  if [ "$LOCALE" = "system" ]; then AGY_UI_LANG="$DEFAULT"; else AGY_UI_LANG="$LOCALE"; fi
+elif [ "$NONINT" = "1" ]; then
+  AGY_UI_LANG="$DEFAULT"; LOCALE="$DEFAULT"
+else
+  select_language "$DEFAULT"; AGY_UI_LANG="$AGY_SELECTED"; LOCALE="$AGY_SELECTED"
+fi
+load_messages
+
+info "$(t installTitle)"
 APP="$(find_app "$APP_ARG")" || exit 1
-info "Antigravity：$APP"
-if [ ! -f "$PKG/dist/payload/boot.js" ]; then err '安装包不完整：缺少 dist/payload（请使用发布的 zip，或先运行 npm run build）。'; exit 1; fi
+info "$(t appDir "$APP")"
+if [ ! -f "$PKG/dist/payload/boot.js" ]; then err "$(t incomplete)"; exit 1; fi
 
-# 1) 复制语言包到 ~/Library/Application Support/agy-i18n（更新衔接需要它；备份与日志也在这里）
+# 1) Copy the pack to ~/Library/Application Support/agy-i18n (needed by the update bridge; backups and logs live here)
 if [ "$PKG" != "$AGY_DATA_DIR" ]; then
   mkdir -p "$AGY_DATA_DIR"
   for d in src dist locales scripts; do rm -rf "${AGY_DATA_DIR:?}/$d"; cp -R "$PKG/$d" "$AGY_DATA_DIR/$d"; done
@@ -33,31 +45,31 @@ if [ "$PKG" != "$AGY_DATA_DIR" ]; then
   done
 fi
 chmod +x "$AGY_DATA_DIR"/scripts/macos/*.sh "$AGY_DATA_DIR"/*.command 2>/dev/null || true
-printf '{"locale":"%s","appDir":"%s"}\n' "$LOCALE" "$APP" > "$AGY_DATA_DIR/settings.json"
+printf '{"locale":"%s","uiLang":"%s","appDir":"%s"}\n' "$LOCALE" "$AGY_UI_LANG" "$APP" > "$AGY_DATA_DIR/settings.json"
 
-# 2) 需要 Antigravity 处于退出状态（不会强制结束它）
-if ! wait_app_closed "$APP" "$NONINT"; then warn '已取消：Antigravity 仍在运行，没有做任何修改。'; exit 3; fi
+# 2) Antigravity must be closed (it is never killed)
+if ! wait_app_closed "$APP" "$NONINT"; then warn "$(t cancelled)"; exit 3; fi
 
-# 3) 打补丁（不重新签名：Google 的签名保持原样，卸载后逐字节恢复即重新完全有效）
+# 3) Patch (no re-signing: Google's signature is left as is and is fully valid again after uninstalling)
 R="$(run_cli "$AGY_DATA_DIR" "$APP" apply --locale "$LOCALE")"
 if [ "$(json_get "$R" ok)" != "true" ]; then
-  err "安装失败：$(json_get "$R" message)"
-  info '没有对 Antigravity 做任何不可恢复的修改。'
+  err "$(t installFailed "$(err_text "$R")")"
+  info "$(t noChange)"
   exit 1
 fi
-if [ "$(json_get "$R" status)" = "already" ]; then ok "已经是最新版本（v$(json_get "$R" version)），无需改动。"; else ok "安装完成（v$(json_get "$R" version)）。"; fi
-log_to install.log "installed v$(json_get "$R" version) locale=$LOCALE app=$APP"
+if [ "$(json_get "$R" status)" = "already" ]; then ok "$(t already "$(json_get "$R" version)")"; else ok "$(t installed "$(json_get "$R" version)")"; fi
+log_to install.log "installed v$(json_get "$R" version) locale=$LOCALE ui=$AGY_UI_LANG app=$APP"
 info ''
-info '打开 Antigravity → 设置 → 外观 → 显示语言，即可随时切换语言（立即生效，无需重启）。'
-info "卸载：双击 $AGY_DATA_DIR/uninstall.command，会逐字节还原原版文件。"
+info "$(t howToSwitch)"
+info "$(t howToUninstall "$AGY_DATA_DIR/uninstall.command")"
 if [ "$NOHEAL" = "1" ]; then
-  unregister_auto_heal; info '已关闭自动修复：Antigravity 更新后若变回英文，需要重新运行安装。'
+  unregister_auto_heal; info "$(t healOff)"
 elif register_auto_heal "$APP"; then
-  ok '已开启自动修复：Antigravity 更新后会自动恢复语言包（LaunchAgent com.agy-i18n.autoheal）。'
+  ok "$(t healOn)"
 fi
 
 if [ "$NONINT" != "1" ]; then
-  printf '现在打开 Antigravity 吗？[Y/n] '; read -r a
+  printf '%s ' "$(t launchPrompt)"; read -r a
   if [ "$a" != "n" ] && [ "$a" != "N" ]; then open "$APP" 2>/dev/null || true; fi
 fi
 exit 0
