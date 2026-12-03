@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+<p align="center"><img src="../../assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
 
 # Antigravity 言語パック
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | **日本語** | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
+[English](../../README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | **日本語** | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
 
 Windows および macOS 版 Google Antigravity デスクトップアプリの UI 言語をネイティブに切り替えます。**設定 > 外観 > 表示言語** で言語を選ぶと、再起動なしですぐに反映されます。
 

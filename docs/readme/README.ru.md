@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+<p align="center"><img src="../../assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
 
 # Antigravity Language Pack
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | **Русский**
+[English](../../README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | **Русский**
 
 Нативное переключение языка интерфейса для настольного приложения Google Antigravity в Windows и macOS. Выберите язык в разделе **Настройки > Внешний вид > Язык интерфейса**. Изменение применяется сразу, без перезапуска.
 

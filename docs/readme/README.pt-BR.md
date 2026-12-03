@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+<p align="center"><img src="../../assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
 
 # Antigravity Language Pack
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | **Português (Brasil)** | [Русский](README.ru.md)
+[English](../../README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | **Português (Brasil)** | [Русский](README.ru.md)
 
 Troca nativa do idioma da interface do app para desktop Google Antigravity no Windows e no macOS. Escolha um idioma em **Configurações > Aparência > Idioma de exibição**. A mudança é aplicada na hora, sem reiniciar.
 

@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
+<p align="center"><img src="../../assets/logo.svg" width="128" alt="Antigravity Language Pack logo"></p>
 
 # Antigravity 語言套件
 
-[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
+[English](../../README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md)
 
 為 Windows 和 macOS 上的 Google Antigravity 桌面應用程式提供原生介面語言切換。在 **設定 > 外觀 > 顯示語言** 中選擇語言，立即生效，無需重新啟動。
 

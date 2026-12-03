@@ -1,6 +1,6 @@
 #!/bin/bash
-# 双击运行：安装 Antigravity 原生语言包（macOS）
 cd "$(dirname "$0")" || exit 1
+[ -d scripts/macos ] || cd .. || exit 1
 . scripts/macos/common.sh
 bash scripts/macos/install.sh "$@"; rc=$?
 [ $rc -eq 0 ] && close_prompt 0 || close_prompt 1

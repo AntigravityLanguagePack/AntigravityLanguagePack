@@ -95,8 +95,8 @@ function collect(rel, out, prefix, skip) {
 
 const COMMON = ['cli.js', 'package.json', 'README.md', 'LICENSE', 'src', path.join('dist', 'payload'), 'locales'];
 const TARGETS = {
-  windows: { files: ['install.cmd', 'uninstall.cmd', 'extract-strings.cmd', ...COMMON, 'scripts'], skip: (p) => p.startsWith('scripts/macos') },
-  macos: { files: ['install.command', 'uninstall.command', ...COMMON, 'scripts'], skip: (p) => /^scripts\/[^/]+\.ps1$/.test(p) },
+  windows: { launchers: ['install.cmd', 'uninstall.cmd', 'extract-strings.cmd'], files: [...COMMON, 'scripts'], skip: (p) => p.startsWith('scripts/macos') },
+  macos: { launchers: ['install.command', 'uninstall.command'], files: [...COMMON, 'scripts'], skip: (p) => /^scripts\/[^/]+\.ps1$/.test(p) },
 };
 
 function release() {
@@ -107,6 +107,10 @@ function release() {
   const out = [];
   for (const [name, t] of Object.entries(TARGETS)) {
     const entries = [];
+    // 启动器放在压缩包根目录，双击即可运行
+    for (const l of t.launchers) {
+      entries.push({ name: `${prefix}/${l}`, data: fs.readFileSync(path.join(ROOT, 'launchers', l)), mode: l.endsWith('.command') ? 0o755 : 0o644 });
+    }
     for (const rel of t.files) collect(rel, entries, prefix, t.skip);
     // Windows 包不需要 Unix 权限位
     if (name === 'windows') entries.forEach((e) => delete e.mode);

@@ -47,8 +47,9 @@ try {
         }
         foreach ($old in @('安装.cmd', '卸载.cmd')) { Remove-Item -LiteralPath (Join-Path $DataDir $old) -ErrorAction SilentlyContinue }
         foreach ($f in @('cli.js', 'package.json', 'README.md', 'LICENSE', 'install.cmd', 'uninstall.cmd', 'extract-strings.cmd')) {
-            $p = Join-Path $PackageRoot $f
-            if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force }
+            foreach ($p in @((Join-Path $PackageRoot $f), (Join-Path (Join-Path $PackageRoot 'launchers') $f))) {
+                if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $DataDir $f) -Force; break }
+            }
         }
     }
     # Clear the Mark of the Web so Smart App Control / execution policy do not block the background scripts

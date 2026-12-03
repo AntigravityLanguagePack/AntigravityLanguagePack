@@ -41,7 +41,7 @@ if [ "$PKG" != "$AGY_DATA_DIR" ]; then
   for d in src dist locales scripts; do rm -rf "${AGY_DATA_DIR:?}/$d"; cp -R "$PKG/$d" "$AGY_DATA_DIR/$d"; done
   rm -f "$AGY_DATA_DIR/安装.command" "$AGY_DATA_DIR/卸载.command"
   for f in cli.js package.json README.md LICENSE install.command uninstall.command; do
-    [ -f "$PKG/$f" ] && cp "$PKG/$f" "$AGY_DATA_DIR/$f"
+    if [ -f "$PKG/$f" ]; then cp "$PKG/$f" "$AGY_DATA_DIR/$f"; elif [ -f "$PKG/launchers/$f" ]; then cp "$PKG/launchers/$f" "$AGY_DATA_DIR/$f"; fi
   done
 fi
 chmod +x "$AGY_DATA_DIR"/scripts/macos/*.sh "$AGY_DATA_DIR"/*.command 2>/dev/null || true
