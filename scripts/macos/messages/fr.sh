@@ -51,3 +51,7 @@ M_errRestore='Impossible de restaurer le fichier app.asar d'\''origine (somme de
 M_errMismatch='La vérification des données d'\''origine a échoué. Exécutez d'\''abord le programme de désinstallation ou réinstallez Antigravity.'
 M_errMacPermission='macOS a bloqué les modifications d'\''Antigravity.app. Ouvrez Réglages Système > Confidentialité et sécurité > Gestion des apps, autorisez Terminal, puis réessayez. Si Antigravity est installé à un emplacement qui nécessite des droits d'\''administrateur, exécutez la commande avec sudo.'
 M_errNoRuntime='Cette version d'\''Antigravity ne peut pas s'\''exécuter en mode Node et Node.js est introuvable. Installez Node.js 18 ou une version ultérieure, puis réessayez.'
+M_starAskGh='Je vais ajouter une étoile au module linguistique pour Antigravity sur GitHub avec votre compte GitHub (gh). C'\''est une façon gratuite de soutenir le projet. Appuyez sur Entrée pour continuer ou sur n pour annuler. [Y/n]'
+M_starAskWeb='Ouvrir la page GitHub pour ajouter une étoile au module linguistique pour Antigravity ? C'\''est une façon gratuite de soutenir le projet. Appuyez sur Entrée pour l'\''ouvrir ou sur n pour annuler. [Y/n]'
+M_starDone='Étoile ajoutée sur GitHub. Merci !'
+M_starFailed='Impossible d'\''ajouter l'\''étoile automatiquement. Vous pouvez le faire ici : {0}'

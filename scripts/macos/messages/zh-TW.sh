@@ -51,3 +51,7 @@ M_errRestore='無法還原原始的 app.asar（總和檢查碼不符，且沒有
 M_errMismatch='原始資料驗證失敗。請先執行解除安裝程式，或重新安裝 Antigravity。'
 M_errMacPermission='macOS 阻擋了對 Antigravity.app 的變更。請開啟 系統設定 > 隱私權與安全性 > App 管理，允許「終端機」，然後再試一次。若 Antigravity 安裝在需要管理者權限的位置，請使用 sudo 執行。'
 M_errNoRuntime='此版本的 Antigravity 無法以 Node 模式執行，且找不到 Node.js。請安裝 Node.js 18 或更新版本後再試一次。'
+M_starAskGh='將用你的 GitHub 帳號（gh）為 Antigravity 語言套件按 Star，這是免費支持專案的方式。按 Enter 繼續，按 n 取消。[Y/n]'
+M_starAskWeb='要開啟 GitHub 頁面為 Antigravity 語言套件按 Star 嗎？這是免費支持專案的方式。按 Enter 開啟，按 n 取消。[Y/n]'
+M_starDone='已在 GitHub 按了 Star，感謝支持！'
+M_starFailed='無法自動按 Star，你可以在這裡按：{0}'

@@ -24,6 +24,8 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 
 インストールに成功すると、インストーラーは後片付けをします。展開したフォルダーはウィンドウを閉じた後に削除され、同じ場所にある `agy-i18n-*` の zip と古いバージョンのフォルダーも削除されます。残したい場合は `-KeepDownloads` (Windows) または `--keep-downloads` (macOS) を付けて実行してください。
 
+**スターの確認。** インストール ウィンドウでのインストールが終わると、インストーラーがこのプロジェクトに GitHub でスターを付けるか尋ねます。GitHub CLI（`gh`）がインストール済みでサインインしている場合、Enter を押すとあなたの GitHub アカウントでスターを付けます。そうでない場合、Enter で GitHub のページが開きます。`n` でスキップします。確認は 1 回だけで、`-NonInteractive`（Windows）や `--non-interactive`（macOS）を付けた場合は表示されません。
+
 ### Windows
 
 1. `agy-i18n-<version>-windows.zip` を展開します。スマート アプリ コントロールが有効な場合は、展開する前に zip を右クリックして [プロパティ] を開き、**許可する** にチェックを入れます。
@@ -36,6 +38,20 @@ Windows および macOS 版 Google Antigravity デスクトップアプリの UI
 2. Antigravity を終了します。
 3. `install.command` を実行します。macOS にブロックされた場合は、右クリックして [開く] を選ぶか、`bash install.command` を実行します。
 4. ターミナルによるアプリの変更が阻止されたと macOS に表示された場合は、**システム設定 > プライバシーとセキュリティ > アプリ管理** でターミナルを許可し、もう一度実行します。
+
+### AI エージェントにインストールしてもらう
+
+次の文章を AI コーディング エージェント（Antigravity のエージェントなど）に貼り付けます。エージェントがパッケージをダウンロードして検証し、インストーラーを開きます。言語の選択と Antigravity の終了はご自身で行います。
+
+```text
+このコンピューターに Antigravity 言語パック（https://github.com/AntigravityLanguagePack/AntigravityLanguagePack）をインストールしてください:
+1. OS を確認してください。対応しているのは Windows と macOS だけです。それ以外の場合は中止して知らせてください。
+2. https://api.github.com/repos/AntigravityLanguagePack/AntigravityLanguagePack/releases/latest を読み、agy-i18n-<バージョン>-windows.zip または agy-i18n-<バージョン>-macos.zip を「ダウンロード」フォルダーにダウンロードしてください。
+3. ファイルの SHA-256 を計算し、リリース データ内のそのファイルの "digest" フィールドと比較してください。一致しない場合はファイルを削除して中止してください。
+4. zip と同じ場所に展開してください。Windows では先に zip に対して Unblock-File を実行してください。
+5. インストーラーはここで実行せず、新しいウィンドウで開いてください。Windows: Start-Process "<展開したフォルダー>\install.cmd"。macOS: open "<展開したフォルダー>/install.command"。Antigravity を閉じたり強制終了したりしないでください。インストーラーが私の終了を待ちます。
+6. インストーラーのウィンドウで言語を選び、求められたら Antigravity を終了するよう私に伝えてください。最後に、インストーラーが GitHub でプロジェクトにスターを付けるか尋ねます。
+```
 
 ## アンインストール
 

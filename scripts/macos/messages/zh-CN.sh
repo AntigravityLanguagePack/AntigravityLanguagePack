@@ -51,3 +51,7 @@ M_errRestore='无法逐字节还原原版 app.asar（校验不一致且没有可
 M_errMismatch='原版数据校验失败。请先运行卸载，或重新安装 Antigravity。'
 M_errMacPermission='macOS 阻止了对 Antigravity.app 的修改。请打开 系统设置 > 隐私与安全性 > App 管理，允许“终端”，然后重试。若 Antigravity 安装在需要管理员权限的位置，请用 sudo 运行。'
 M_errNoRuntime='此版本 Antigravity 禁止以 Node 模式运行，且没有找到 Node.js。请安装 Node.js 18 或更高版本后重试。'
+M_starAskGh='将用你的 GitHub 账号（gh）为 Antigravity 语言包点 Star，这是免费支持项目的方式。按回车继续，按 n 取消。[Y/n]'
+M_starAskWeb='打开 GitHub 页面为 Antigravity 语言包点 Star 吗？这是免费支持项目的方式。按回车打开，按 n 取消。[Y/n]'
+M_starDone='已在 GitHub 点了 Star，谢谢支持！'
+M_starFailed='没能自动点 Star，你可以在这里点：{0}'

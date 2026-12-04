@@ -107,6 +107,7 @@ try {
     }
 
     if (-not $NonInteractive -and -not $FromUpdater) {
+        try { Invoke-AgyStarPrompt $DataDir } catch { Write-AgyLog $DataDir 'install.log' "star prompt failed: $($_.Exception.Message)" }
         $ans = Read-Host (T 'launchPrompt')
         if ($ans -ne 'n' -and $ans -ne 'N') { Start-AntigravityDetached $AppDir }
     }

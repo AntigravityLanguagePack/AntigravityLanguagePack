@@ -24,6 +24,8 @@ The installer first asks for a language: choose it with the Up/Down arrow keys a
 
 When the install succeeds, the installer cleans up after itself: the unzipped folder is deleted once its window closes, and `agy-i18n-*` zips and older unzipped versions next to it are deleted too. Add `-KeepDownloads` (Windows) or `--keep-downloads` (macOS) to keep them.
 
+**Star prompt.** At the end of an install in the installer window, the installer offers to star this project on GitHub. If the GitHub CLI (`gh`) is installed and signed in, pressing Enter stars the repository with your GitHub account; otherwise Enter opens the GitHub page. Press `n` to skip. It asks only once, and never with `-NonInteractive` (Windows) or `--non-interactive` (macOS).
+
 ### Windows
 
 1. Unzip `agy-i18n-<version>-windows.zip`. If Smart App Control is on, right-click the zip, open Properties, and check **Unblock** before unzipping.
@@ -36,6 +38,20 @@ When the install succeeds, the installer cleans up after itself: the unzipped fo
 2. Quit Antigravity.
 3. Run `install.command`. If macOS blocks it, right-click and choose Open, or run `bash install.command`.
 4. If macOS reports that Terminal was prevented from modifying apps, allow Terminal in **System Settings > Privacy & Security > App Management** and run it again.
+
+### Install with an AI agent
+
+Paste this into an AI coding agent (for example the Antigravity agent). It downloads and verifies the package and opens the installer; you choose the language and quit Antigravity yourself.
+
+```text
+Install the Antigravity Language Pack (https://github.com/AntigravityLanguagePack/AntigravityLanguagePack) on this computer:
+1. Check the operating system. Only Windows and macOS are supported; on anything else, stop and tell me.
+2. Read https://api.github.com/repos/AntigravityLanguagePack/AntigravityLanguagePack/releases/latest and download agy-i18n-<version>-windows.zip or agy-i18n-<version>-macos.zip into my Downloads folder.
+3. Compute the file's SHA-256 and compare it with the "digest" field of that asset in the release data. If they differ, delete the file and stop.
+4. Unzip it next to the zip. On Windows, run Unblock-File on the zip first.
+5. Open the installer in a new window instead of running it here. Windows: Start-Process "<unzipped folder>\install.cmd". macOS: open "<unzipped folder>/install.command". Do not close or kill Antigravity; the installer waits for me to quit it.
+6. Tell me to choose my language in the installer window and to quit Antigravity when it asks. At the end, the installer asks whether to star the project on GitHub.
+```
 
 ## Uninstall
 

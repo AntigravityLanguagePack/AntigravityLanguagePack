@@ -24,6 +24,8 @@
 
 安裝成功後，安裝程式會自動清理：解壓縮出來的資料夾在安裝視窗關閉後刪除，旁邊的 `agy-i18n-*` 壓縮檔和舊版本資料夾也會一併刪除。若想保留，安裝時加上 `-KeepDownloads`（Windows）或 `--keep-downloads`（macOS）。
 
+**按 Star 提示。** 在安裝視窗裡裝完時，安裝程式會詢問要不要為本專案按 Star。如果已安裝 GitHub CLI（`gh`）並已登入，按 Enter 會用你的 GitHub 帳號按 Star；否則按 Enter 會開啟 GitHub 頁面。按 `n` 略過。只會問一次；使用 `-NonInteractive`（Windows）或 `--non-interactive`（macOS）安裝時不會問。
+
 ### Windows
 
 1. 解壓縮 `agy-i18n-<version>-windows.zip`。若已開啟智慧型應用程式控制，請先在該 zip 上按右鍵，開啟「內容」，勾選 **解除封鎖** 後再解壓縮。
@@ -36,6 +38,20 @@
 2. 結束 Antigravity。
 3. 執行 `install.command`。若遭 macOS 阻擋，請按右鍵並選擇「打開」，或執行 `bash install.command`。
 4. 若 macOS 回報「終端機」被禁止修改 App，請在 **系統設定 > 隱私權與安全性 > App 管理** 中允許「終端機」，然後重新執行。
+
+### 讓 AI 代理程式幫你安裝
+
+把下面這段話貼給 AI 程式設計代理程式（例如 Antigravity 內建的代理程式）。它會下載並驗證安裝包，然後開啟安裝視窗；語言由你選擇，Antigravity 也由你自己結束。
+
+```text
+請在這台電腦上安裝 Antigravity 語言套件（https://github.com/AntigravityLanguagePack/AntigravityLanguagePack）：
+1. 檢查作業系統。只支援 Windows 和 macOS；其他系統請停下並告訴我。
+2. 讀取 https://api.github.com/repos/AntigravityLanguagePack/AntigravityLanguagePack/releases/latest，把 agy-i18n-<版本>-windows.zip 或 agy-i18n-<版本>-macos.zip 下載到我的「下載」資料夾。
+3. 計算檔案的 SHA-256，與發布資料中該檔案的 "digest" 欄位比對。不一致就刪除檔案並停止。
+4. 在 zip 旁邊解壓縮。Windows 上請先對 zip 執行 Unblock-File。
+5. 在新視窗中開啟安裝程式，不要在這裡執行。Windows：Start-Process "<解壓縮後的資料夾>\install.cmd"。macOS：open "<解壓縮後的資料夾>/install.command"。不要關閉或結束 Antigravity，安裝程式會等我自己結束它。
+6. 告訴我在安裝視窗裡選擇語言，並在它提示時結束 Antigravity。安裝結束時，安裝程式會詢問要不要在 GitHub 上為專案按 Star。
+```
 
 ## 解除安裝
 

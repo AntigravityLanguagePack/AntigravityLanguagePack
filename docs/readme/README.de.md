@@ -24,6 +24,8 @@ Das Installationsprogramm fragt zuerst nach einer Sprache: Wählen Sie sie mit d
 
 Nach einer erfolgreichen Installation räumt das Installationsprogramm auf: Der entpackte Ordner wird gelöscht, sobald sein Fenster geschlossen ist, ebenso `agy-i18n-*`-ZIP-Dateien und ältere entpackte Versionen daneben. Um sie zu behalten, verwenden Sie `-KeepDownloads` (Windows) oder `--keep-downloads` (macOS).
 
+**Stern-Abfrage.** Am Ende einer Installation im Installationsfenster bietet das Installationsprogramm an, dem Projekt auf GitHub einen Stern zu geben. Wenn die GitHub CLI (`gh`) installiert und angemeldet ist, vergibt Enter den Stern mit Ihrem GitHub-Konto; andernfalls öffnet Enter die GitHub-Seite. Mit `n` überspringen Sie die Frage. Sie wird nur einmal gestellt und nie mit `-NonInteractive` (Windows) oder `--non-interactive` (macOS).
+
 ### Windows
 
 1. Entpacken Sie `agy-i18n-<version>-windows.zip`. Wenn die Intelligente App-Steuerung aktiviert ist, klicken Sie mit der rechten Maustaste auf die ZIP-Datei, öffnen Sie „Eigenschaften“ und aktivieren Sie vor dem Entpacken **Zulassen**.
@@ -36,6 +38,20 @@ Nach einer erfolgreichen Installation räumt das Installationsprogramm auf: Der 
 2. Beenden Sie Antigravity.
 3. Führen Sie `install.command` aus. Falls macOS dies blockiert, klicken Sie mit der rechten Maustaste darauf und wählen Sie „Öffnen“, oder führen Sie `bash install.command` aus.
 4. Meldet macOS, dass Terminal daran gehindert wurde, Apps zu ändern, erlauben Sie Terminal unter **Systemeinstellungen > Datenschutz & Sicherheit > App-Verwaltung** und führen Sie das Skript erneut aus.
+
+### Mit einem KI-Agenten installieren
+
+Fügen Sie diesen Text in einen KI-Programmieragenten ein (zum Beispiel den Agenten von Antigravity). Er lädt das Paket herunter, prüft es und öffnet das Installationsprogramm; die Sprache wählen und Antigravity beenden Sie selbst.
+
+```text
+Installiere das Sprachpaket für Antigravity (https://github.com/AntigravityLanguagePack/AntigravityLanguagePack) auf diesem Computer:
+1. Prüfe das Betriebssystem. Nur Windows und macOS werden unterstützt; bei allen anderen brich ab und sag mir Bescheid.
+2. Lies https://api.github.com/repos/AntigravityLanguagePack/AntigravityLanguagePack/releases/latest und lade agy-i18n-<Version>-windows.zip bzw. agy-i18n-<Version>-macos.zip in meinen Downloads-Ordner herunter.
+3. Berechne die SHA-256-Prüfsumme der Datei und vergleiche sie mit dem Feld "digest" dieser Datei in den Release-Daten. Stimmen sie nicht überein, lösche die Datei und brich ab.
+4. Entpacke sie neben der ZIP-Datei. Führe unter Windows vorher Unblock-File für die ZIP-Datei aus.
+5. Öffne das Installationsprogramm in einem neuen Fenster, statt es hier auszuführen. Windows: Start-Process "<entpackter Ordner>\install.cmd". macOS: open "<entpackter Ordner>/install.command". Schließe Antigravity nicht und beende es nicht zwangsweise; das Installationsprogramm wartet, bis ich es selbst beende.
+6. Sag mir, dass ich im Installationsfenster meine Sprache wählen und Antigravity beenden soll, wenn es danach fragt. Am Ende fragt das Installationsprogramm, ob ich dem Projekt auf GitHub einen Stern geben möchte.
+```
 
 ## Deinstallation
 

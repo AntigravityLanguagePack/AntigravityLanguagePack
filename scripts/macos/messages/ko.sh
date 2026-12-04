@@ -51,3 +51,7 @@ M_errRestore='원본 app.asar를 복원할 수 없습니다(체크섬이 일치�
 M_errMismatch='원본 데이터 검증에 실패했습니다. 먼저 제거 프로그램을 실행하거나 Antigravity를 다시 설치하세요.'
 M_errMacPermission='macOS가 Antigravity.app 변경을 차단했습니다. 시스템 설정 > 개인정보 보호 및 보안 > 앱 관리에서 '\''터미널'\''을 허용한 후 다시 시도하세요. Antigravity가 관리자 권한이 필요한 위치에 설치되어 있다면 sudo로 실행하세요.'
 M_errNoRuntime='이 Antigravity 빌드는 Node 모드로 실행할 수 없고 Node.js도 찾을 수 없습니다. Node.js 18 이상을 설치한 후 다시 시도하세요.'
+M_starAskGh='내 GitHub 계정(gh)으로 Antigravity 언어 팩에 스타를 누릅니다. 무료로 프로젝트를 응원하는 방법입니다. Enter를 누르면 계속하고, n을 누르면 취소합니다. [Y/n]'
+M_starAskWeb='GitHub 페이지를 열어 Antigravity 언어 팩에 스타를 누를까요? 무료로 프로젝트를 응원하는 방법입니다. Enter를 누르면 열고, n을 누르면 취소합니다. [Y/n]'
+M_starDone='GitHub에서 스타를 눌렀습니다. 감사합니다!'
+M_starFailed='자동으로 스타를 누르지 못했습니다. 여기에서 누를 수 있습니다: {0}'
