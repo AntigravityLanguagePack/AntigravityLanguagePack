@@ -326,6 +326,35 @@ function Unregister-AgyAutoHeal {
 }
 
 # 以"双击打开"的方式启动 Antigravity：不继承本窗口，日志不会刷到这里
+# 安装结束时问一次要不要给项目点 Star（默认点，按 n 取消）。已登录 gh 时直接用用户的账号点，否则打开 GitHub 页面。
+# 只问一次（DataDir 里留标记）；控制台被重定向（无人值守）时不问。
+$script:AgyRepo = 'AntigravityLanguagePack/AntigravityLanguagePack'
+function Invoke-AgyStarPrompt([string]$DataDir) {
+    $mark = Join-Path $DataDir 'star-asked'
+    if (Test-Path -LiteralPath $mark) { return }
+    try { if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) { return } } catch { return }
+    $url = "https://github.com/$($script:AgyRepo)"
+    $gh = $null
+    try {
+        $cmd = Get-Command gh -ErrorAction SilentlyContinue
+        if ($cmd) {
+            & $cmd.Source auth status *> $null
+            if ($LASTEXITCODE -eq 0) { $gh = $cmd.Source }
+        }
+    } catch { $gh = $null }
+    Write-Host ''
+    $a = Read-Host (T $(if ($gh) { 'starAskGh' } else { 'starAskWeb' }))
+    try { Set-Content -LiteralPath $mark -Value (Get-Date -Format o) -Encoding ASCII } catch { }
+    if ($a -eq 'n' -or $a -eq 'N') { return }
+    if ($gh) {
+        & $gh api -X PUT "/user/starred/$($script:AgyRepo)" --silent *> $null
+        if ($LASTEXITCODE -eq 0) { Write-Ok (T 'starDone'); return }
+        Write-Info (T 'starFailed' $url)
+        return
+    }
+    try { Start-Process $url } catch { Write-Info (T 'starFailed' $url) }
+}
+
 function Start-AntigravityDetached([string]$AppDir) {
     $exe = Get-AntigravityExe $AppDir
     if (-not $exe) { return }

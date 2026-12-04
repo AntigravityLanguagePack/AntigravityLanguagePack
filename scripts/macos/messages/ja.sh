@@ -51,3 +51,7 @@ M_errRestore='元の app.asar を復元できませんでした（チェック�
 M_errMismatch='元のデータの検証に失敗しました。先にアンインストーラーを実行するか、Antigravity を再インストールしてください。'
 M_errMacPermission='macOS によって Antigravity.app への変更がブロックされました。システム設定 > プライバシーとセキュリティ > App管理 を開いて「ターミナル」を許可し、もう一度お試しください。Antigravity が管理者権限の必要な場所にインストールされている場合は、sudo を付けて実行してください。'
 M_errNoRuntime='この Antigravity ビルドは Node モードで実行できず、Node.js も見つかりませんでした。Node.js 18 以降をインストールしてから、もう一度お試しください。'
+M_starAskGh='あなたの GitHub アカウント（gh）で Antigravity 言語パックにスターを付けます。無料でプロジェクトを応援できます。Enter で続行、n でキャンセルします。[Y/n]'
+M_starAskWeb='GitHub のページを開いて Antigravity 言語パックにスターを付けますか？無料でプロジェクトを応援できます。Enter で開く、n でキャンセルします。[Y/n]'
+M_starDone='GitHub でスターを付けました。ありがとうございます！'
+M_starFailed='自動でスターを付けられませんでした。こちらから付けられます: {0}'

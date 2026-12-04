@@ -51,3 +51,7 @@ M_errRestore='Could not restore the original app.asar (checksum mismatch and no 
 M_errMismatch='The original data failed verification. Run the uninstaller first, or reinstall Antigravity.'
 M_errMacPermission='macOS blocked changes to Antigravity.app. Open System Settings > Privacy & Security > App Management, allow Terminal, and try again. If Antigravity is installed in a location that needs administrator rights, run with sudo.'
 M_errNoRuntime='This Antigravity build cannot run in Node mode and Node.js was not found. Install Node.js 18 or later and try again.'
+M_starAskGh='I'\''ll star Antigravity Language Pack on GitHub with your GitHub account (gh). It'\''s a free way to support the project. Press Enter to continue, or n to cancel. [Y/n]'
+M_starAskWeb='Open the GitHub page to star Antigravity Language Pack? It'\''s a free way to support the project. Press Enter to open it, or n to cancel. [Y/n]'
+M_starDone='Starred on GitHub. Thank you!'
+M_starFailed='Could not star it automatically. You can star it here: {0}'

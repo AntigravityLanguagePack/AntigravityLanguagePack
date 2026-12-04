@@ -24,6 +24,8 @@ Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네�
 
 설치에 성공하면 설치 프로그램이 뒷정리를 합니다. 압축을 푼 폴더는 창을 닫은 뒤 삭제되고, 같은 위치에 있는 `agy-i18n-*` zip 파일과 이전 버전 폴더도 함께 삭제됩니다. 남겨 두려면 `-KeepDownloads`(Windows) 또는 `--keep-downloads`(macOS)를 붙여 실행하세요.
 
+**스타 안내.** 설치 창에서 설치가 끝나면 설치 프로그램이 이 프로젝트에 GitHub 스타를 누를지 묻습니다. GitHub CLI(`gh`)가 설치되어 있고 로그인되어 있으면 Enter를 눌러 내 GitHub 계정으로 스타를 누릅니다. 그렇지 않으면 Enter를 눌러 GitHub 페이지를 엽니다. `n`을 누르면 건너뜁니다. 한 번만 묻고, `-NonInteractive`(Windows) 또는 `--non-interactive`(macOS)로 실행하면 묻지 않습니다.
+
 ### Windows
 
 1. `agy-i18n-<version>-windows.zip`의 압축을 풉니다. 스마트 앱 컨트롤이 켜져 있으면 압축을 풀기 전에 zip 파일을 마우스 오른쪽 버튼으로 클릭하고 속성을 열어 **차단 해제**를 선택합니다.
@@ -36,6 +38,20 @@ Windows와 macOS용 Google Antigravity 데스크톱 앱에서 UI 언어를 네�
 2. Antigravity를 종료합니다.
 3. `install.command`를 실행합니다. macOS가 차단하면 마우스 오른쪽 버튼으로 클릭하고 열기를 선택하거나 `bash install.command`를 실행합니다.
 4. 터미널이 앱을 수정하지 못하도록 차단되었다는 메시지가 나타나면 **시스템 설정 > 개인정보 보호 및 보안 > 앱 관리**에서 터미널을 허용한 뒤 다시 실행합니다.
+
+### AI 에이전트로 설치하기
+
+아래 내용을 AI 코딩 에이전트(예: Antigravity 에이전트)에 붙여 넣으세요. 에이전트가 패키지를 내려받아 검증하고 설치 창을 엽니다. 언어 선택과 Antigravity 종료는 직접 합니다.
+
+```text
+이 컴퓨터에 Antigravity 언어 팩(https://github.com/AntigravityLanguagePack/AntigravityLanguagePack)을 설치해 줘:
+1. 운영 체제를 확인해. Windows와 macOS만 지원하니, 그 밖의 운영 체제라면 멈추고 알려 줘.
+2. https://api.github.com/repos/AntigravityLanguagePack/AntigravityLanguagePack/releases/latest를 읽고 agy-i18n-<버전>-windows.zip 또는 agy-i18n-<버전>-macos.zip을 내 다운로드 폴더에 내려받아.
+3. 파일의 SHA-256을 계산해서 릴리스 데이터에 있는 해당 파일의 "digest" 필드와 비교해. 다르면 파일을 지우고 멈춰.
+4. zip과 같은 위치에 압축을 풀어. Windows에서는 먼저 zip에 Unblock-File을 실행해.
+5. 설치 프로그램은 여기서 실행하지 말고 새 창에서 열어. Windows: Start-Process "<압축을 푼 폴더>\install.cmd". macOS: open "<압축을 푼 폴더>/install.command". Antigravity를 닫거나 강제 종료하지 마. 설치 프로그램이 내가 직접 종료할 때까지 기다려.
+6. 설치 창에서 언어를 고르고, 안내가 나오면 Antigravity를 종료하라고 나에게 알려 줘. 마지막에 설치 프로그램이 GitHub에서 프로젝트에 스타를 누를지 물어볼 거야.
+```
 
 ## 제거
 

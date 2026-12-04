@@ -91,6 +91,7 @@ if [ "$PKG" != "$AGY_DATA_DIR" ] && [ "$FROMUPD" != "1" ] && [ "$KEEPDL" != "1" 
 fi
 
 if [ "$NONINT" != "1" ]; then
+  star_prompt
   printf '%s ' "$(t launchPrompt)"; read -r a
   if [ "$a" != "n" ] && [ "$a" != "N" ]; then open "$APP" 2>/dev/null || true; fi
 fi

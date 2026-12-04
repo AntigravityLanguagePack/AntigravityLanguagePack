@@ -51,3 +51,7 @@ M_errRestore='No se pudo restaurar el app.asar original (la suma de comprobació
 M_errMismatch='Los datos originales no superaron la verificación. Ejecuta primero el desinstalador o reinstala Antigravity.'
 M_errMacPermission='macOS bloqueó los cambios en Antigravity.app. Abre Ajustes del Sistema > Privacidad y seguridad > Gestión de apps, permite Terminal e inténtalo de nuevo. Si Antigravity está instalado en una ubicación que requiere permisos de administrador, ejecútalo con sudo.'
 M_errNoRuntime='Esta versión de Antigravity no puede ejecutarse en modo Node y no se encontró Node.js. Instala Node.js 18 o posterior e inténtalo de nuevo.'
+M_starAskGh='Voy a dar una estrella al paquete de idioma para Antigravity en GitHub con tu cuenta de GitHub (gh). Es una forma gratuita de apoyar el proyecto. Pulsa Intro para continuar o n para cancelar. [Y/n]'
+M_starAskWeb='¿Abrir la página de GitHub para dar una estrella al paquete de idioma para Antigravity? Es una forma gratuita de apoyar el proyecto. Pulsa Intro para abrirla o n para cancelar. [Y/n]'
+M_starDone='Estrella añadida en GitHub. ¡Gracias!'
+M_starFailed='No se pudo dar la estrella automáticamente. Puedes darla aquí: {0}'

@@ -51,7 +51,11 @@
     "errRestore": "Could not restore the original app.asar (checksum mismatch and no usable backup). Reinstall Antigravity from the official installer.",
     "errMismatch": "The original data failed verification. Run the uninstaller first, or reinstall Antigravity.",
     "errMacPermission": "macOS blocked changes to Antigravity.app. Open System Settings > Privacy & Security > App Management, allow Terminal, and try again. If Antigravity is installed in a location that needs administrator rights, run with sudo.",
-    "errNoRuntime": "This Antigravity build cannot run in Node mode and Node.js was not found. Install Node.js 18 or later and try again."
+    "errNoRuntime": "This Antigravity build cannot run in Node mode and Node.js was not found. Install Node.js 18 or later and try again.",
+    "starAskGh": "I'll star Antigravity Language Pack on GitHub with your GitHub account (gh). It's a free way to support the project. Press Enter to continue, or n to cancel. [Y/n]",
+    "starAskWeb": "Open the GitHub page to star Antigravity Language Pack? It's a free way to support the project. Press Enter to open it, or n to cancel. [Y/n]",
+    "starDone": "Starred on GitHub. Thank you!",
+    "starFailed": "Could not star it automatically. You can star it here: {0}"
   },
   "zh-CN": {
     "selectLanguage": "选择语言（上下键移动，回车确认）",
@@ -105,7 +109,11 @@
     "errRestore": "无法逐字节还原原版 app.asar（校验不一致且没有可用备份）。请从官网重新安装 Antigravity 覆盖。",
     "errMismatch": "原版数据校验失败。请先运行卸载，或重新安装 Antigravity。",
     "errMacPermission": "macOS 阻止了对 Antigravity.app 的修改。请打开 系统设置 > 隐私与安全性 > App 管理，允许“终端”，然后重试。若 Antigravity 安装在需要管理员权限的位置，请用 sudo 运行。",
-    "errNoRuntime": "此版本 Antigravity 禁止以 Node 模式运行，且没有找到 Node.js。请安装 Node.js 18 或更高版本后重试。"
+    "errNoRuntime": "此版本 Antigravity 禁止以 Node 模式运行，且没有找到 Node.js。请安装 Node.js 18 或更高版本后重试。",
+    "starAskGh": "将用你的 GitHub 账号（gh）为 Antigravity 语言包点 Star，这是免费支持项目的方式。按回车继续，按 n 取消。[Y/n]",
+    "starAskWeb": "打开 GitHub 页面为 Antigravity 语言包点 Star 吗？这是免费支持项目的方式。按回车打开，按 n 取消。[Y/n]",
+    "starDone": "已在 GitHub 点了 Star，谢谢支持！",
+    "starFailed": "没能自动点 Star，你可以在这里点：{0}"
   },
   "zh-TW": {
     "selectLanguage": "選擇語言（使用上下方向鍵移動，按 Enter 確認）",
@@ -159,7 +167,11 @@
     "errRestore": "無法還原原始的 app.asar（總和檢查碼不符，且沒有可用的備份）。請使用官方安裝程式重新安裝 Antigravity。",
     "errMismatch": "原始資料驗證失敗。請先執行解除安裝程式，或重新安裝 Antigravity。",
     "errMacPermission": "macOS 阻擋了對 Antigravity.app 的變更。請開啟 系統設定 > 隱私權與安全性 > App 管理，允許「終端機」，然後再試一次。若 Antigravity 安裝在需要管理者權限的位置，請使用 sudo 執行。",
-    "errNoRuntime": "此版本的 Antigravity 無法以 Node 模式執行，且找不到 Node.js。請安裝 Node.js 18 或更新版本後再試一次。"
+    "errNoRuntime": "此版本的 Antigravity 無法以 Node 模式執行，且找不到 Node.js。請安裝 Node.js 18 或更新版本後再試一次。",
+    "starAskGh": "將用你的 GitHub 帳號（gh）為 Antigravity 語言套件按 Star，這是免費支持專案的方式。按 Enter 繼續，按 n 取消。[Y/n]",
+    "starAskWeb": "要開啟 GitHub 頁面為 Antigravity 語言套件按 Star 嗎？這是免費支持專案的方式。按 Enter 開啟，按 n 取消。[Y/n]",
+    "starDone": "已在 GitHub 按了 Star，感謝支持！",
+    "starFailed": "無法自動按 Star，你可以在這裡按：{0}"
   },
   "ja": {
     "selectLanguage": "言語を選択してください（上下キーで移動、Enter で確定）",
@@ -213,7 +225,11 @@
     "errRestore": "元の app.asar を復元できませんでした（チェックサムが一致せず、使用できるバックアップもありません）。公式インストーラーから Antigravity を再インストールしてください。",
     "errMismatch": "元のデータの検証に失敗しました。先にアンインストーラーを実行するか、Antigravity を再インストールしてください。",
     "errMacPermission": "macOS によって Antigravity.app への変更がブロックされました。システム設定 > プライバシーとセキュリティ > App管理 を開いて「ターミナル」を許可し、もう一度お試しください。Antigravity が管理者権限の必要な場所にインストールされている場合は、sudo を付けて実行してください。",
-    "errNoRuntime": "この Antigravity ビルドは Node モードで実行できず、Node.js も見つかりませんでした。Node.js 18 以降をインストールしてから、もう一度お試しください。"
+    "errNoRuntime": "この Antigravity ビルドは Node モードで実行できず、Node.js も見つかりませんでした。Node.js 18 以降をインストールしてから、もう一度お試しください。",
+    "starAskGh": "あなたの GitHub アカウント（gh）で Antigravity 言語パックにスターを付けます。無料でプロジェクトを応援できます。Enter で続行、n でキャンセルします。[Y/n]",
+    "starAskWeb": "GitHub のページを開いて Antigravity 言語パックにスターを付けますか？無料でプロジェクトを応援できます。Enter で開く、n でキャンセルします。[Y/n]",
+    "starDone": "GitHub でスターを付けました。ありがとうございます！",
+    "starFailed": "自動でスターを付けられませんでした。こちらから付けられます: {0}"
   },
   "ko": {
     "selectLanguage": "언어를 선택하세요 (위/아래 화살표 키로 이동, Enter로 확인)",
@@ -267,7 +283,11 @@
     "errRestore": "원본 app.asar를 복원할 수 없습니다(체크섬이 일치하지 않고 사용 가능한 백업도 없음). 공식 설치 프로그램으로 Antigravity를 다시 설치하세요.",
     "errMismatch": "원본 데이터 검증에 실패했습니다. 먼저 제거 프로그램을 실행하거나 Antigravity를 다시 설치하세요.",
     "errMacPermission": "macOS가 Antigravity.app 변경을 차단했습니다. 시스템 설정 > 개인정보 보호 및 보안 > 앱 관리에서 '터미널'을 허용한 후 다시 시도하세요. Antigravity가 관리자 권한이 필요한 위치에 설치되어 있다면 sudo로 실행하세요.",
-    "errNoRuntime": "이 Antigravity 빌드는 Node 모드로 실행할 수 없고 Node.js도 찾을 수 없습니다. Node.js 18 이상을 설치한 후 다시 시도하세요."
+    "errNoRuntime": "이 Antigravity 빌드는 Node 모드로 실행할 수 없고 Node.js도 찾을 수 없습니다. Node.js 18 이상을 설치한 후 다시 시도하세요.",
+    "starAskGh": "내 GitHub 계정(gh)으로 Antigravity 언어 팩에 스타를 누릅니다. 무료로 프로젝트를 응원하는 방법입니다. Enter를 누르면 계속하고, n을 누르면 취소합니다. [Y/n]",
+    "starAskWeb": "GitHub 페이지를 열어 Antigravity 언어 팩에 스타를 누를까요? 무료로 프로젝트를 응원하는 방법입니다. Enter를 누르면 열고, n을 누르면 취소합니다. [Y/n]",
+    "starDone": "GitHub에서 스타를 눌렀습니다. 감사합니다!",
+    "starFailed": "자동으로 스타를 누르지 못했습니다. 여기에서 누를 수 있습니다: {0}"
   },
   "es": {
     "selectLanguage": "Selecciona un idioma (flechas arriba/abajo para moverte, Enter para confirmar)",
@@ -321,7 +341,11 @@
     "errRestore": "No se pudo restaurar el app.asar original (la suma de comprobación no coincide y no hay ninguna copia de seguridad utilizable). Reinstala Antigravity con el instalador oficial.",
     "errMismatch": "Los datos originales no superaron la verificación. Ejecuta primero el desinstalador o reinstala Antigravity.",
     "errMacPermission": "macOS bloqueó los cambios en Antigravity.app. Abre Ajustes del Sistema > Privacidad y seguridad > Gestión de apps, permite Terminal e inténtalo de nuevo. Si Antigravity está instalado en una ubicación que requiere permisos de administrador, ejecútalo con sudo.",
-    "errNoRuntime": "Esta versión de Antigravity no puede ejecutarse en modo Node y no se encontró Node.js. Instala Node.js 18 o posterior e inténtalo de nuevo."
+    "errNoRuntime": "Esta versión de Antigravity no puede ejecutarse en modo Node y no se encontró Node.js. Instala Node.js 18 o posterior e inténtalo de nuevo.",
+    "starAskGh": "Voy a dar una estrella al paquete de idioma para Antigravity en GitHub con tu cuenta de GitHub (gh). Es una forma gratuita de apoyar el proyecto. Pulsa Intro para continuar o n para cancelar. [Y/n]",
+    "starAskWeb": "¿Abrir la página de GitHub para dar una estrella al paquete de idioma para Antigravity? Es una forma gratuita de apoyar el proyecto. Pulsa Intro para abrirla o n para cancelar. [Y/n]",
+    "starDone": "Estrella añadida en GitHub. ¡Gracias!",
+    "starFailed": "No se pudo dar la estrella automáticamente. Puedes darla aquí: {0}"
   },
   "fr": {
     "selectLanguage": "Choisissez une langue (flèches haut/bas pour vous déplacer, Enter pour valider)",
@@ -375,7 +399,11 @@
     "errRestore": "Impossible de restaurer le fichier app.asar d'origine (somme de contrôle différente et aucune sauvegarde utilisable). Réinstallez Antigravity à l'aide du programme d'installation officiel.",
     "errMismatch": "La vérification des données d'origine a échoué. Exécutez d'abord le programme de désinstallation ou réinstallez Antigravity.",
     "errMacPermission": "macOS a bloqué les modifications d'Antigravity.app. Ouvrez Réglages Système > Confidentialité et sécurité > Gestion des apps, autorisez Terminal, puis réessayez. Si Antigravity est installé à un emplacement qui nécessite des droits d'administrateur, exécutez la commande avec sudo.",
-    "errNoRuntime": "Cette version d'Antigravity ne peut pas s'exécuter en mode Node et Node.js est introuvable. Installez Node.js 18 ou une version ultérieure, puis réessayez."
+    "errNoRuntime": "Cette version d'Antigravity ne peut pas s'exécuter en mode Node et Node.js est introuvable. Installez Node.js 18 ou une version ultérieure, puis réessayez.",
+    "starAskGh": "Je vais ajouter une étoile au module linguistique pour Antigravity sur GitHub avec votre compte GitHub (gh). C'est une façon gratuite de soutenir le projet. Appuyez sur Entrée pour continuer ou sur n pour annuler. [Y/n]",
+    "starAskWeb": "Ouvrir la page GitHub pour ajouter une étoile au module linguistique pour Antigravity ? C'est une façon gratuite de soutenir le projet. Appuyez sur Entrée pour l'ouvrir ou sur n pour annuler. [Y/n]",
+    "starDone": "Étoile ajoutée sur GitHub. Merci !",
+    "starFailed": "Impossible d'ajouter l'étoile automatiquement. Vous pouvez le faire ici : {0}"
   },
   "de": {
     "selectLanguage": "Sprache auswählen (Pfeiltasten nach oben/unten zum Bewegen, Enter zum Bestätigen)",
@@ -429,7 +457,11 @@
     "errRestore": "Die originale app.asar konnte nicht wiederhergestellt werden (Prüfsumme stimmt nicht überein, keine verwendbare Sicherung vorhanden). Installieren Sie Antigravity mit dem offiziellen Installationsprogramm neu.",
     "errMismatch": "Die Überprüfung der Originaldaten ist fehlgeschlagen. Führen Sie zuerst die Deinstallation aus oder installieren Sie Antigravity neu.",
     "errMacPermission": "macOS hat Änderungen an Antigravity.app blockiert. Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit > App-Verwaltung, erlauben Sie Terminal und versuchen Sie es erneut. Wenn Antigravity an einem Ort installiert ist, der Administratorrechte erfordert, führen Sie den Befehl mit sudo aus.",
-    "errNoRuntime": "Dieser Antigravity-Build kann nicht im Node-Modus ausgeführt werden, und Node.js wurde nicht gefunden. Installieren Sie Node.js 18 oder neuer und versuchen Sie es erneut."
+    "errNoRuntime": "Dieser Antigravity-Build kann nicht im Node-Modus ausgeführt werden, und Node.js wurde nicht gefunden. Installieren Sie Node.js 18 oder neuer und versuchen Sie es erneut.",
+    "starAskGh": "Ich gebe dem Sprachpaket für Antigravity mit Ihrem GitHub-Konto (gh) einen Stern auf GitHub. So unterstützen Sie das Projekt kostenlos. Drücken Sie Enter zum Fortfahren oder n zum Abbrechen. [Y/n]",
+    "starAskWeb": "GitHub-Seite öffnen, um dem Sprachpaket für Antigravity einen Stern zu geben? So unterstützen Sie das Projekt kostenlos. Drücken Sie Enter zum Öffnen oder n zum Abbrechen. [Y/n]",
+    "starDone": "Stern auf GitHub vergeben. Vielen Dank!",
+    "starFailed": "Der Stern konnte nicht automatisch vergeben werden. Sie können ihn hier vergeben: {0}"
   },
   "pt-BR": {
     "selectLanguage": "Selecione um idioma (setas para cima/baixo para mover, Enter para confirmar)",
@@ -483,7 +515,11 @@
     "errRestore": "Não foi possível restaurar o app.asar original (a soma de verificação não confere e não há backup utilizável). Reinstale o Antigravity pelo instalador oficial.",
     "errMismatch": "Os dados originais não passaram na verificação. Execute primeiro o desinstalador ou reinstale o Antigravity.",
     "errMacPermission": "O macOS bloqueou alterações no Antigravity.app. Abra Ajustes do Sistema > Privacidade e Segurança > Gerenciamento de Apps, permita o Terminal e tente novamente. Se o Antigravity estiver instalado em um local que exige privilégios de administrador, execute com sudo.",
-    "errNoRuntime": "Esta versão do Antigravity não pode ser executada no modo Node e o Node.js não foi encontrado. Instale o Node.js 18 ou posterior e tente novamente."
+    "errNoRuntime": "Esta versão do Antigravity não pode ser executada no modo Node e o Node.js não foi encontrado. Instale o Node.js 18 ou posterior e tente novamente.",
+    "starAskGh": "Vou dar uma estrela ao pacote de idiomas para Antigravity no GitHub com a sua conta do GitHub (gh). É uma forma gratuita de apoiar o projeto. Pressione Enter para continuar ou n para cancelar. [Y/n]",
+    "starAskWeb": "Abrir a página do GitHub para dar uma estrela ao pacote de idiomas para Antigravity? É uma forma gratuita de apoiar o projeto. Pressione Enter para abrir ou n para cancelar. [Y/n]",
+    "starDone": "Estrela adicionada no GitHub. Obrigado!",
+    "starFailed": "Não foi possível dar a estrela automaticamente. Você pode dar aqui: {0}"
   },
   "ru": {
     "selectLanguage": "Выберите язык (стрелки вверх/вниз — перемещение, Enter — подтверждение)",
@@ -537,6 +573,10 @@
     "errRestore": "Не удалось восстановить исходный app.asar (контрольная сумма не совпадает, пригодной резервной копии нет). Переустановите Antigravity с помощью официального установщика.",
     "errMismatch": "Исходные данные не прошли проверку. Сначала запустите удаление или переустановите Antigravity.",
     "errMacPermission": "macOS заблокировала изменение Antigravity.app. Откройте Системные настройки > Конфиденциальность и безопасность > Управление приложениями, разрешите доступ приложению «Терминал» и повторите попытку. Если Antigravity установлен в папку, для изменения которой нужны права администратора, запустите с sudo.",
-    "errNoRuntime": "Эта сборка Antigravity не может работать в режиме Node, а Node.js не найден. Установите Node.js 18 или новее и повторите попытку."
+    "errNoRuntime": "Эта сборка Antigravity не может работать в режиме Node, а Node.js не найден. Установите Node.js 18 или новее и повторите попытку.",
+    "starAskGh": "Сейчас поставлю звезду языковому пакету для Antigravity на GitHub с вашего аккаунта GitHub (gh). Это бесплатный способ поддержать проект. Нажмите Enter, чтобы продолжить, или n, чтобы отменить. [Y/n]",
+    "starAskWeb": "Открыть страницу GitHub, чтобы поставить звезду языковому пакету для Antigravity? Это бесплатный способ поддержать проект. Нажмите Enter, чтобы открыть, или n, чтобы отменить. [Y/n]",
+    "starDone": "Звезда на GitHub поставлена. Спасибо!",
+    "starFailed": "Не удалось поставить звезду автоматически. Это можно сделать здесь: {0}"
   }
 }

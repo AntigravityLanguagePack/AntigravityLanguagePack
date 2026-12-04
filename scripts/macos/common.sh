@@ -224,6 +224,32 @@ unregister_auto_heal() {
 }
 
 # 结束时询问是否关闭终端窗口（.command 双击打开的窗口）；出错时总是停下来
+# 安装结束时问一次要不要给项目点 Star（默认点，按 n 取消）。已登录 gh 时直接用用户的账号点，否则打开 GitHub 页面。
+# 只问一次（数据目录里留标记）；不是在终端里运行（无人值守）时不问。
+AGY_REPO="AntigravityLanguagePack/AntigravityLanguagePack"
+star_prompt() {
+  local mark="$AGY_DATA_DIR/star-asked" url="https://github.com/$AGY_REPO" gh="" a
+  [ -f "$mark" ] && return 0
+  [ -t 0 ] && [ -t 1 ] || return 0
+  for c in "$(command -v gh 2>/dev/null)" /opt/homebrew/bin/gh /usr/local/bin/gh; do
+    if [ -n "$c" ] && [ -x "$c" ]; then
+      if "$c" auth status >/dev/null 2>&1; then gh="$c"; fi
+      break
+    fi
+  done
+  echo
+  if [ -n "$gh" ]; then printf '%s ' "$(t starAskGh)"; else printf '%s ' "$(t starAskWeb)"; fi
+  read -r a
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$mark" 2>/dev/null || true
+  if [ "$a" = "n" ] || [ "$a" = "N" ]; then return 0; fi
+  if [ -n "$gh" ]; then
+    if "$gh" api -X PUT "/user/starred/$AGY_REPO" --silent >/dev/null 2>&1; then ok "$(t starDone)"; else info "$(t starFailed "$url")"; fi
+  else
+    open "$url" 2>/dev/null || info "$(t starFailed "$url")"
+  fi
+  return 0
+}
+
 close_prompt() { # $1=failed(0/1)
   [ -n "$AGY_UI_LANG" ] || AGY_UI_LANG="$(default_lang)"
   load_messages
