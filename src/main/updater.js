@@ -86,6 +86,30 @@ function detachedCommand(file, args) {
   };
 }
 
+/**
+ * 启动衔接脚本的命令（Windows）。
+ *
+ * 用 Antigravity 自带的 Node（ELECTRON_RUN_AS_NODE）跑一个一次性的小启动器，由它以 DETACHED_PROCESS 启动 PowerShell 后立即退出：
+ *   - PowerShell 没有控制台，不会弹出任何窗口（Windows Terminal 是默认终端时也不会）；
+ *   - 启动器退出后 PowerShell 不再属于 Antigravity 的进程树，NSIS 安装器 taskkill /F /T 杀不到它。
+ * v1.4.3–1.4.5 用的是 "cmd /c start /b conhost.exe --headless powershell.exe"：实测 Antigravity 2.38.0 更新时
+ * 衔接脚本一行日志都没写，更新后语言包没有重新装上。（推测是 conhost 从继承来的空标准输入读到 EOF 就关闭了控制台。）
+ */
+const BRIDGE_LAUNCHER = [
+  "const cp=require('child_process');",
+  'delete process.env.ELECTRON_RUN_AS_NODE;',
+  'const a=JSON.parse(process.argv[process.argv.length-1]);',
+  "cp.spawn(a[0],a.slice(1),{detached:true,stdio:'ignore',windowsHide:true}).unref();",
+].join('');
+
+function bridgeCommand(execPath, file, args, env = process.env) {
+  return {
+    file: execPath,
+    args: ['-e', BRIDGE_LAUNCHER, JSON.stringify([file, ...args])],
+    options: { detached: true, stdio: 'ignore', windowsHide: true, env: { ...env, ELECTRON_RUN_AS_NODE: '1' } },
+  };
+}
+
 function sleepSync(ms) {
   try {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -237,11 +261,9 @@ function installUpdaterHook(opts) {
           '-ParentPid', String(process.pid),
           '-Relaunch', relaunch ? '1' : '0',
         ];
-        // 实测：NSIS 安装器会 taskkill /F /T 结束 Antigravity 整个进程树，直接作为子进程启动的脚本会被一起杀掉。
-        // 经 cmd /c start 二次分离：cmd 立即退出，PowerShell 不再属于 Antigravity 的进程树。
-        // 由 conhost --headless 承载控制台：Windows Terminal 是默认终端时，-WindowStyle Hidden 挡不住它弹出窗口，
-        // 而且之后重启的 Antigravity 会挂在这个控制台上输出日志、让窗口一直不关（与自动修复计划任务的做法相同）。
-        const spec = detachedCommand('conhost.exe', ['--headless', 'powershell.exe', ...args]);
+        // 实测：NSIS 安装器会 taskkill /F /T 结束 Antigravity 整个进程树，直接作为子进程启动的脚本会被一起杀掉；
+        // 经一次性启动器二次分离，且 PowerShell 不带控制台（见 bridgeCommand）。
+        const spec = bridgeCommand(opts.execPath || process.execPath, 'powershell.exe', args);
         const child = spawn(spec.file, spec.args, spec.options);
         if (child && child.on) child.on('error', (e) => log('bridge spawn error', e));
         if (child && child.unref) child.unref();
@@ -290,4 +312,4 @@ function installUpdaterHook(opts) {
   return ctx;
 }
 
-module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch, detachedCommand };
+module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch, detachedCommand, bridgeCommand, BRIDGE_LAUNCHER };
