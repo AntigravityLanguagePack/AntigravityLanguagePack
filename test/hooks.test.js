@@ -64,12 +64,6 @@ test('更新钩子：只挂一次', () => {
   assert.strictEqual(BaseUpdater.prototype.install, first);
 });
 
-test('detachedCommand：带空格的路径正确加引号', () => {
-  const { detachedCommand } = require('../src/main/updater.js');
-  const c = detachedCommand('powershell.exe', ['-File', 'C:\\a b\\x.ps1', '-N', '1']);
-  assert.strictEqual(c.args[3], '"start "" /b powershell.exe -File "C:\\a b\\x.ps1" -N 1"');
-});
-
 test('installUpdaterHook：生成正确的 PowerShell 参数（仅 Windows）', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-up-'));
   fs.mkdirSync(path.join(dir, 'scripts'));
@@ -89,17 +83,17 @@ test('installUpdaterHook：生成正确的 PowerShell 参数（仅 Windows）', 
   });
   assert.ok(ctx.spawnBridge({ relaunch: true }));
   const s = spawns[0];
-  // 用 Antigravity 自带的 Node 跑一次性启动器，由它以 DETACHED_PROCESS 启动 PowerShell（无控制台、脱离进程树）
-  assert.strictEqual(s.cmd, process.execPath);
-  assert.strictEqual(s.args[0], '-e');
-  assert.ok(s.opts.detached && s.opts.windowsHide);
-  assert.strictEqual(s.opts.env.ELECTRON_RUN_AS_NODE, '1');
-  assert.ok(!/conhost/i.test(s.args.join(' ')));
-  const argv = JSON.parse(s.args[2]);
-  assert.strictEqual(argv[0], 'powershell.exe');
-  assert.strictEqual(argv[argv.indexOf('-AppDir') + 1], appDir);
-  assert.strictEqual(argv[argv.indexOf('-Relaunch') + 1], '1');
-  assert.match(argv[argv.indexOf('-OldHash') + 1], /^[0-9a-f]{64}$/);
+  // cmd 不分离、隐藏窗口，再 start /b 启动 PowerShell：有控制台没窗口，且脱离 Antigravity 的进程树
+  assert.match(s.cmd, /cmd(\.exe)?$/i);
+  assert.deepStrictEqual(s.args.slice(0, 3), ['/d', '/s', '/c']);
+  assert.ok(!s.opts.detached, 'PowerShell 5.1 需要控制台：cmd 不能以 DETACHED_PROCESS 启动');
+  assert.ok(s.opts.windowsHide && s.opts.windowsVerbatimArguments);
+  const line = s.args[3];
+  assert.ok(line.startsWith('"start "" /b powershell.exe ') && line.endsWith('"'), line);
+  assert.ok(!/conhost/i.test(line));
+  assert.ok(line.includes(`-AppDir ${appDir.includes(' ') ? `"${appDir}"` : appDir}`));
+  assert.ok(line.includes('-Relaunch 1'));
+  assert.match(line, /-OldHash [0-9a-f]{64}/);
   assert.ok(ctx.spawnBridge({ relaunch: false }), '再次调用直接返回已启动');
   assert.strictEqual(spawns.length, 1);
   assert.strictEqual(installUpdaterHook({ install: { dataDir: dir, appDir }, log() {}, platform: 'darwin' }), null);
@@ -261,18 +255,10 @@ test('兜底钩子：真实 child_process 的所有调用形式照常工作（�
   assert.notStrictEqual(code, 'error');
 });
 
-test('bridgeCommand：启动器真的会以分离方式启动目标程序，然后自己退出', async () => {
+test('bridgeCommand：带空格的路径正确加引号，cmd 不分离、隐藏窗口', () => {
   const { bridgeCommand } = require('../src/main/updater.js');
-  const { spawn } = require('child_process');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-br-'));
-  const out = path.join(dir, 'out with space.txt');
-  const code = "require('fs').writeFileSync(process.argv[1], JSON.stringify({ argv: process.argv.slice(2), runAsNode: process.env.ELECTRON_RUN_AS_NODE || null }))";
-  const spec = bridgeCommand(process.execPath, process.execPath, ['-e', code, out, 'a "quoted" arg', 'C:\\x y\\z.ps1']);
-  const launcher = spawn(spec.file, spec.args, spec.options);
-  const exit = await new Promise((r) => launcher.on('exit', r));
-  assert.strictEqual(exit, 0);
-  for (let i = 0; i < 50 && !fs.existsSync(out); i++) await new Promise((r) => setTimeout(r, 100));
-  const got = JSON.parse(fs.readFileSync(out, 'utf8'));
-  assert.deepStrictEqual(got.argv, ['a "quoted" arg', 'C:\\x y\\z.ps1']);
-  assert.strictEqual(got.runAsNode, null, '启动器不把 ELECTRON_RUN_AS_NODE 传给 PowerShell');
+  const c = bridgeCommand('powershell.exe', ['-File', 'C:\\a b\\x.ps1', '-N', '1']);
+  assert.deepStrictEqual(c.args.slice(0, 3), ['/d', '/s', '/c']);
+  assert.strictEqual(c.args[3], '"start "" /b powershell.exe -File "C:\\a b\\x.ps1" -N 1"');
+  assert.deepStrictEqual(c.options, { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
 });

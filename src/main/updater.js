@@ -76,37 +76,24 @@ function quoteWin(a) {
   return /[\s"&|<>^()]/.test(s) || s === '' ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** 生成"经 cmd /c start 二次分离"启动命令（Windows） */
-function detachedCommand(file, args) {
+/**
+ * 启动衔接脚本的命令（Windows）："cmd /c start "" /b powershell.exe ..."，cmd 不分离、隐藏窗口。
+ *   - cmd 以 CREATE_NO_WINDOW 运行：有控制台但没有窗口；start /b 让 PowerShell 共用这个无窗口的控制台，
+ *     所以不弹窗（Windows Terminal 是默认终端时也不会）。PowerShell 5.1 必须有控制台，没有就直接退出。
+ *   - PowerShell 由 cmd 启动，不在 Node 的进程作业里；cmd 随即退出，PowerShell 也不再属于 Antigravity 的进程树，
+ *     Antigravity 退出、NSIS 安装器 taskkill /F /T 都不会连带结束它。
+ * 在 Windows 上实测（发起进程 2 秒后退出，脚本 8 秒后仍在运行并写完日志）：
+ *   - 1.4.3–1.4.5 的 "cmd(分离) → start /b conhost --headless powershell"：PowerShell 一行都没执行就退出了；
+ *   - 分离启动（DETACHED_PROCESS，没有控制台）的 PowerShell：同样一行都没执行；
+ *   - 不分离直接启动 PowerShell：发起进程退出时被一起结束；
+ *   - 1.4.2 的 "cmd(分离) → start /b powershell"：能运行，但会弹出一个控制台窗口。
+ */
+function bridgeCommand(file, args) {
   const line = ['start', '""', '/b', quoteWin(file), ...args.map(quoteWin)].join(' ');
   return {
     file: process.env.ComSpec || 'cmd.exe',
     args: ['/d', '/s', '/c', `"${line}"`],
-    options: { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true },
-  };
-}
-
-/**
- * 启动衔接脚本的命令（Windows）。
- *
- * 用 Antigravity 自带的 Node（ELECTRON_RUN_AS_NODE）跑一个一次性的小启动器，由它以 DETACHED_PROCESS 启动 PowerShell 后立即退出：
- *   - PowerShell 没有控制台，不会弹出任何窗口（Windows Terminal 是默认终端时也不会）；
- *   - 启动器退出后 PowerShell 不再属于 Antigravity 的进程树，NSIS 安装器 taskkill /F /T 杀不到它。
- * v1.4.3–1.4.5 用的是 "cmd /c start /b conhost.exe --headless powershell.exe"：实测 Antigravity 2.38.0 更新时
- * 衔接脚本一行日志都没写，更新后语言包没有重新装上。（推测是 conhost 从继承来的空标准输入读到 EOF 就关闭了控制台。）
- */
-const BRIDGE_LAUNCHER = [
-  "const cp=require('child_process');",
-  'delete process.env.ELECTRON_RUN_AS_NODE;',
-  'const a=JSON.parse(process.argv[process.argv.length-1]);',
-  "cp.spawn(a[0],a.slice(1),{detached:true,stdio:'ignore',windowsHide:true}).unref();",
-].join('');
-
-function bridgeCommand(execPath, file, args, env = process.env) {
-  return {
-    file: execPath,
-    args: ['-e', BRIDGE_LAUNCHER, JSON.stringify([file, ...args])],
-    options: { detached: true, stdio: 'ignore', windowsHide: true, env: { ...env, ELECTRON_RUN_AS_NODE: '1' } },
+    options: { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true },
   };
 }
 
@@ -263,7 +250,7 @@ function installUpdaterHook(opts) {
         ];
         // 实测：NSIS 安装器会 taskkill /F /T 结束 Antigravity 整个进程树，直接作为子进程启动的脚本会被一起杀掉；
         // 经一次性启动器二次分离，且 PowerShell 不带控制台（见 bridgeCommand）。
-        const spec = bridgeCommand(opts.execPath || process.execPath, 'powershell.exe', args);
+        const spec = bridgeCommand('powershell.exe', args);
         const child = spawn(spec.file, spec.args, spec.options);
         if (child && child.on) child.on('error', (e) => log('bridge spawn error', e));
         if (child && child.unref) child.unref();
@@ -312,4 +299,4 @@ function installUpdaterHook(opts) {
   return ctx;
 }
 
-module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch, detachedCommand, bridgeCommand, BRIDGE_LAUNCHER };
+module.exports = { installUpdaterHook, installMacUpdaterHook, hookBaseUpdater, findBaseUpdater, hookInstallerSpawn, isNsisUpdateLaunch, bridgeCommand };
